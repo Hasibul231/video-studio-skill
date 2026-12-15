@@ -13,18 +13,32 @@ const OVERLAY_JS = () => {
   #ov-spot.on{opacity:1;animation:ov-pulse 1.4s infinite}
   .ov-ring{position:fixed;z-index:2147483645;pointer-events:none;width:60px;height:60px;border-radius:50%;
     border:4px solid #ff6a00;animation:ov-ring .7s ease-out forwards}
-  #ov-cap{position:fixed;z-index:2147483646;left:50%;bottom:44px;transform:translateX(-50%);max-width:1500px;
-    padding:14px 30px;border-radius:14px;background:rgba(8,16,24,.84);color:#fff;font:600 34px/1.35 "Inter","Noto Sans Bengali","Bangla Sangam MN",system-ui,sans-serif;
+  #ov-cap{position:fixed;z-index:2147483646;left:50%;bottom:var(--ov-bottom,44px);transform:translateX(-50%);max-width:var(--ov-max,1500px);
+    padding:14px 30px;border-radius:14px;background:rgba(8,16,24,.84);color:#fff;font:600 var(--ov-font,34px)/1.35 var(--ov-family,"Inter","Noto Sans Bengali","Bangla Sangam MN",system-ui,sans-serif);
     text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
   #ov-cap.on{opacity:1}`;
   document.head.appendChild(css);
+  // a phone-sized viewport (about 540 css px wide) gets a smaller caption that fits the width and clears the bottom controls
+  if (innerWidth < 800) { const r = document.documentElement.style; r.setProperty('--ov-font', '22px'); r.setProperty('--ov-max', (innerWidth - 40) + 'px'); r.setProperty('--ov-bottom', '110px'); }
   const spot = Object.assign(document.createElement('div'), { id: 'ov-spot' });
   const cap = Object.assign(document.createElement('div'), { id: 'ov-cap' });
   document.body.append(spot, cap);
   window.__ov = { spot, cap };
 };
 
-async function ensure(page) { await page.evaluate(OVERLAY_JS); }
+const fontCss = new WeakMap();   // page -> @font-face css (data URLs), so a navigation does not lose the font
+async function ensure(page) {
+  await page.evaluate(OVERLAY_JS);
+  const f = fontCss.get(page);
+  if (f) await page.evaluate((x) => { if (document.getElementById('ov-font')) return; const st = document.createElement('style'); st.id = 'ov-font'; st.textContent = x.css; document.head.appendChild(st); document.documentElement.style.setProperty('--ov-family', `'${x.family}',system-ui,sans-serif`); }, f);
+}
+// Use a chosen font for the caption bar (the page being recorded is the product, so the bar needs its own font): files are read once
+// and embedded as data URLs, so it works on any site. Call before the first caption; weights = [{ file, weight }].
+async function useFont(page, family, weights) {
+  const fs = require('fs'), path = require('path');
+  const css = weights.map((w) => { const ext = path.extname(w.file).slice(1).toLowerCase(), mime = ext === 'woff2' ? 'font/woff2' : ext === 'woff' ? 'font/woff' : 'font/ttf'; return `@font-face{font-family:'${family}';font-weight:${w.weight || 600};src:url(data:${mime};base64,${fs.readFileSync(w.file).toString('base64')});}`; }).join('\n');
+  fontCss.set(page, { family, css }); await ensure(page); await page.evaluate(() => document.fonts.ready);
+}
 
 async function spotlight(page, locator, { pad = 8 } = {}) {
   await ensure(page);
@@ -64,4 +78,4 @@ async function highlightClick(page, locator, { before = 900, after = 600 } = {})
   await clearSpotlight(page);
 }
 
-module.exports = { spotlight, clearSpotlight, clickRing, caption, highlightClick };
+module.exports = { spotlight, clearSpotlight, clickRing, caption, highlightClick, useFont };

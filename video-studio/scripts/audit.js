@@ -55,8 +55,8 @@ function loadCues(scenePath, lang) { // same rules as capture.js
 // Returns static facts per element, and per sample the visible "atoms": [elementIndex, visibility, x0, y0, x1, y1, kind]
 // kind 0 = text or media (content), 1 = plain surface (background/border, no text). An element with both text and a
 // surface gives two atoms.
-function probe({ cues, fps }) {
-  const W = 1920, H = 1080, els = [], idx = new Map();
+function probe({ cues, fps, W, H }) {
+  const els = [], idx = new Map();
   const SKIP = /^(SCRIPT|STYLE|LINK|META|TITLE|HEAD|NOSCRIPT)$/;
   const walk = (e, anc) => {
     if (SKIP.test(e.tagName)) return;
@@ -109,12 +109,14 @@ function probe({ cues, fps }) {
   const [scenePath, lang] = pos, cues = loadCues(scenePath, lang);
   const channel = process.env.CHROME_CHANNEL === undefined ? 'chrome' : process.env.CHROME_CHANNEL;
   const browser = await chromium.launch(channel ? { channel, headless: true } : { headless: true });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const PJ = require('./lib/project.js'), SZ = PJ.size(PJ.read());
+  const CAPB = SZ.h > SZ.w ? 260 : 56, CAPLO = SZ.h - CAPB - (SZ.h > SZ.w ? 160 : 80), CAPHI = SZ.h - CAPB;   // caption bar zone (matches kit-min.js)
+  const page = await browser.newPage({ viewport: { width: SZ.w, height: SZ.h }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('PAGE ERROR:', e.message));
-  await page.goto('file://' + path.resolve(scenePath) + `?lang=${lang}`);
+  await page.goto('file://' + path.resolve(scenePath) + `?lang=${lang}&w=${SZ.w}&h=${SZ.h}`);
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate((c) => window.__init(c), cues);
-  const D = await page.evaluate(probe, { cues, fps }); await browser.close();
+  const D = await page.evaluate(probe, { cues, fps, W: SZ.w, H: SZ.h }); await browser.close();
 
   const { els, samples } = D, f2 = (x) => x.toFixed(1), problems = [], notes = [];
   const minRun = Math.max(2, Math.round(0.15 * fps)), safeRun = Math.max(2, Math.ceil(0.4 * fps));
@@ -157,13 +159,13 @@ function probe({ cues, fps }) {
       const badge = p[6] === 1 && q[6] === 1 && Math.min(area(p), area(q)) < 0.4 * Math.max(area(p), area(q)); // a small plain badge/stamp on a bigger card
       if (fr > 0.6 && p[1] >= 0.5 && q[1] >= 0.5 && !badge) add(still, [unit[p[0]], unit[q[0]]].sort((a, b) => a - b), k, fr);
     }
-    if (capShowing) for (const r of rows) if (r[1] >= 0.3 && r[5] > 944 && r[3] < 1024) add(safe, unit[r[0]], k, 1);
+    if (capShowing) for (const r of rows) if (r[1] >= 0.3 && r[5] > CAPLO && r[3] < CAPHI) add(safe, unit[r[0]], k, 1);
     for (const g of D.groups) { const a = s.row.find((r) => g.a.includes(r[0]) && r[1] > 0.02), b = s.row.find((r) => g.b.includes(r[0]) && r[1] > 0.02); if (a && b) add(excl, g.names.join('|'), k, 1); }
   });
   const T = (w) => `${f2(samples[w.k0].t)}-${f2(samples[w.k1].t)} s`, nm = (u) => els[u].sel;
   for (const w of runs(fade, minRun)) problems.push(`OVERLAP   ${T(w)}  ${nm(w.key[1])} arriving over ${nm(w.key[0])} still leaving (${Math.round(w.fr * 100)}% of the smaller)`);
   for (const w of runs(still, minRun)) problems.push(`STACKED   ${T(w)}  ${nm(w.key[0])} and ${nm(w.key[1])} overlap ${Math.round(w.fr * 100)}%`);
-  for (const w of runs(safe, safeRun)) problems.push(`SAFEZONE  ${T(w)}  ${nm(w.key)} sits in the caption zone (y 944-1024) while a caption shows`);
+  for (const w of runs(safe, safeRun)) problems.push(`SAFEZONE  ${T(w)}  ${nm(w.key)} sits in the caption zone (y ${CAPLO}-${CAPHI}) while a caption shows`);
   for (const w of runs(excl, minRun)) problems.push(`EXCLUSIVE ${T(w)}  ${w.key.replace('|', ' and ')} are visible together`);
 
   // ---- stuck: a component visible at the last frame, revealed during the scene, never faded afterwards, while another left after

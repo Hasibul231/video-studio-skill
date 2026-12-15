@@ -34,6 +34,9 @@ Technical reassurance in a pitch is one plain sentence plus a labelled line for 
 - Use one illustration style, one palette, one recurring character or object.
 - Problem, turn, solution, "how it feels now". Avoid feature lists.
 
+## Feed and YouTube videos
+For anything meant for YouTube or a social feed, follow the story spine, the first-ten-seconds rules and the retention beats in `youtube-story-and-motion.md`. Length: 45 to 90 s for a feed clip, 3 to 8 min for a YouTube explainer.
+
 ## Promo
 Why it is built this way: a promo is seen once, often muted and in a feed, and decided in the first seconds, so everything is front-loaded and short.
 - The first 2 seconds must be visually strong with the sound off, and visible at t=0 (the starter scene shows how).

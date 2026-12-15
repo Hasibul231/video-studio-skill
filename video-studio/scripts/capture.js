@@ -43,7 +43,8 @@ function loadCues(scenePath, lang) {
   const entry = Array.isArray(data) ? data[parseInt(name.replace(/\D/g, ''), 10) - 1] : data[name];
   if (!entry || !entry[lang]) throw new Error(`no narration text for ${name}/${lang} in ${file} (or set CUES=...)`);
   const wps = Number(process.env['WPS_' + lang.toUpperCase()] || (lang === 'bn' ? 2.3 : 2.5));
-  const lead = Number(process.env.LEAD ?? 0.8), tail = Number(process.env.TAIL ?? 1.2);
+  const PJX = (() => { try { return require('./lib/project.js').read() || {}; } catch { return {}; } })();
+  const lead = Number(process.env.LEAD ?? PJX.lead ?? 0.8), tail = Number(process.env.TAIL ?? PJX.tail ?? 1.2);   // env, else the brief, else defaults
   let cur = lead; const sent = [];
   for (const s of entry[lang].split(/(?<=[.।?!])\s+/).filter(Boolean)) {
     const d = s.split(/\s+/).length / wps + 0.5;
@@ -66,11 +67,13 @@ function loadCues(scenePath, lang) {
   if (nocap) console.log('--nocap: hides the caption bar of this MOTION scene only (adds &cap=0 to the page URL). A recorded live scene is not affected: record it again with NOCAP=1.');
 
   fs.mkdirSync(outDir, { recursive: true }); fs.mkdirSync('out/frames', { recursive: true });
-  const url = 'file://' + path.resolve(scenePath) + `?lang=${lang}` + (nocap ? '&cap=0' : '');
+  // frame size: SIZE env (WxH, e.g. 1080x1920) or project.json from intake; default 1920x1080
+  const PJ = require('./lib/project.js'), SZ = PJ.size(PJ.read());
+  const url = 'file://' + path.resolve(scenePath) + `?lang=${lang}&w=${SZ.w}&h=${SZ.h}` + (nocap ? '&cap=0' : '');
   const channel = process.env.CHROME_CHANNEL === undefined ? 'chrome' : process.env.CHROME_CHANNEL;
   const open = async () => {
     const browser = await chromium.launch(channel ? { channel, headless: true } : { headless: true });
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: SZ.w, height: SZ.h }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => console.error('PAGE ERROR:', e.message));
     page.on('console', (m) => { if (m.type() === 'error') console.error('console:', m.text()); });
     await page.goto(url);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cut a live recording (Playwright .webm) into the scene clip the rest of the pipeline expects:
-//   out/motion/<scene>-<lang>.mp4   1920x1080, 30 fps, H.264, no audio, length = ceil(cues.total * fps) frames,
+//   out/motion/<scene>-<lang>.mp4   frame size from the brief (default 1920x1080), 30 fps, H.264, no audio, length = ceil(cues.total * fps) frames,
 //   starting at the scene's start mark; plus out/motion/<scene>-<lang>.cues.json (same as capture.js writes).
 // mix-join.sh then takes it like a rendered scene (SCENES="s01 s02 ..."; a live scene is just a scene name).
 //
@@ -93,12 +93,14 @@ if (start < 0) fail(`start ${start.toFixed(3)} s is before the video begins (off
 // --- cut
 const dim = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'default=nw=1', video]).stdout.toString();
 const W = Number((dim.match(/width=(\d+)/) || [])[1]), H = Number((dim.match(/height=(\d+)/) || [])[1]), vdur = Number((dim.match(/duration=([\d.]+)/) || [])[1]);
-if (W !== 1920 || H !== 1080) console.warn(`WARNING: recording is ${W}x${H}, scaling to 1920x1080 (record at 1920x1080 for a sharp result)`);
+const PJ = require('../lib/project.js'), SZ = PJ.size(PJ.read());   // frame size of this video: SIZE or project.json, default 1920x1080
+const sameAspect = Math.abs(W / H - SZ.w / SZ.h) < 0.01;
+if (W !== SZ.w || H !== SZ.h) console.warn(sameAspect ? `NOTE: recording is ${W}x${H}, scaling to ${SZ.w}x${SZ.h}${SZ.w > W ? ' (an upscale: a phone-view recording is softer than the frame, so keep its text large and zoom in on the part that matters)' : ''}` : `NOTE: recording is ${W}x${H}, a different shape from the ${SZ.w}x${SZ.h} frame: it is fitted inside it with a dark margin (a desktop recording in a vertical video, or the reverse). Record in the video's own view to fill the frame.`);
 if (vdur && start + len > vdur + 0.05) console.warn(`WARNING: recording is ${vdur.toFixed(2)} s long but the scene needs ${(start + len).toFixed(2)} s: the last frame will be repeated`);
 const frames = Math.ceil(len * fps - 1e-9);
 fs.mkdirSync(outDir, { recursive: true });
 const out = path.join(outDir, `${scene}-${lang}.mp4`);
-const vf = [`fps=${fps}`, W !== 1920 || H !== 1080 ? 'scale=1920:1080:flags=lanczos' : null, 'tpad=stop_mode=clone:stop_duration=10', 'format=yuv420p'].filter(Boolean).join(',');
+const vf = [`fps=${fps}`, W !== SZ.w || H !== SZ.h ? (sameAspect ? `scale=${SZ.w}:${SZ.h}:flags=lanczos` : `scale=${SZ.w}:${SZ.h}:flags=lanczos:force_original_aspect_ratio=decrease,pad=${SZ.w}:${SZ.h}:(ow-iw)/2:(oh-ih)/2:color=0x0b1620`) : null, 'tpad=stop_mode=clone:stop_duration=10', 'format=yuv420p'].filter(Boolean).join(',');
 const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-ss', start.toFixed(3), '-vf', vf, '-frames:v', String(frames), '-c:v', 'libx264', '-crf', crf, '-preset', 'medium', '-an', '-movflags', '+faststart', out], { stdio: ['ignore', 'inherit', 'inherit'] });
 if (r.status !== 0) fail('ffmpeg failed');
 if (cues) fs.writeFileSync(path.join(outDir, `${scene}-${lang}.cues.json`), JSON.stringify(cues, null, 1));

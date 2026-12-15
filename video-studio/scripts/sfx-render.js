@@ -8,8 +8,10 @@
 //   no argument = every *.sfx.json in out/motion.   A folder = every *.sfx.json inside it.
 //
 // Input : {"total": 23.4, "sfx": [{"t": 1.2, "name": "pop"}, {"t": 5, "name": "riser", "dur": 1.5, "gain": -3}]}
-//   optional extras per cue: gain (dB, default 0), pitch (ratio, default 1), dur (seconds; riser only, default 1.2)
-// Names : tick click pop whoosh chime thump riser slam lock ping. For `riser`, t is where the rise starts.
+//   optional extras per cue: gain (dB, default 0), pitch (ratio, default 1), dur (seconds; riser and swell, default 1.2 and 0.9),
+//   haptic: true (adds a short 62 Hz press under the sound, for impacts and landings)
+// Names : tick click pop whoosh chime thump riser slam lock ping hit whip sparkle type boom swell snap sweepdown.
+//   For `riser` and `swell`, t is where the rise starts (the beat it leads to is at t + dur).
 //   An unknown name prints a warning and plays a soft tick instead (never a crash).
 // How   : Tone.Offline inside headless Chrome (Playwright, same CHROME_CHANNEL rule as capture.js). Math.random is
 //   seeded, so the noise is the same on every run. (Chrome's float maths can still flip a few 16-bit samples by one
@@ -46,11 +48,23 @@ function inPage({ cues, total, SR }) {
       slam: (t, d, p) => { osc('sine', 95 * p, 32 * p, t, 0.002, 0.45, 0.45, d); osc('triangle', 180 * p, 70 * p, t, 0.001, 0.12, 0.12, d); noise('white', 'lowpass', 3500, 600, 0.7, t, 0.001, 0.09, 0.2, d); },
       lock: (t, d, p) => { osc('sine', 196 * p, 196 * p, t, 0.02, 0.45, 0.3, d); osc('sine', 147 * p, 147 * p, t + 0.11, 0.02, 0.6, 0.3, d); osc('sine', 392 * p, 392 * p, t + 0.06, 0.02, 0.3, 0.05, d); },
       ping: (t, d, p) => { osc('sine', 1976 * p, 1976 * p, t, 0.003, 0.45, 0.26, d); osc('sine', 3952 * p, 3952 * p, t, 0.003, 0.15, 0.05, d); },
+      // energetic motion sounds: hit (impact), whip (fast swipe), sparkle (rising glints), type (key tick),
+      // boom (deep drop), swell (soft rise to a beat), snap (finger snap), sweepdown (descending glide, e.g. rewind)
+      hit: (t, d, p) => { osc('sine', 150 * p, 45 * p, t, 0.002, 0.2, 0.55, d); noise('white', 'bandpass', 2200 * p, 900, 0.8, t, 0.001, 0.06, 0.35, d); osc('triangle', 320 * p, 120 * p, t, 0.001, 0.07, 0.15, d); },
+      whip: (t, d, p) => { noise('white', 'bandpass', 700 * p, 6500 * p, 1.4, t, 0.07, 0.13, 1.6, d); osc('sine', 400 * p, 1600 * p, t, 0.06, 0.1, 0.07, d); },
+      sparkle: (t, d, p) => [1568, 1976, 2349, 2637, 3136].forEach((f, i) => osc('sine', f * p, f * p, t + i * 0.045, 0.002, 0.3, 0.12, d)),
+      type: (t, d, p) => { noise('white', 'bandpass', 4200 * p, 3600 * p, 2, t, 0.0004, 0.008, 0.35, d); osc('square', 1900 * p, 1400 * p, t, 0.0005, 0.012, 0.05, d); },
+      boom: (t, d, p) => { osc('sine', 70 * p, 26 * p, t, 0.004, 0.9, 0.6, d); noise('brown', 'lowpass', 600, 80, 0.7, t, 0.002, 0.5, 0.3, d); },
+      swell: (t, d, p, c) => { const L = c.dur || 0.9; osc('sine', 220 * p, 330 * p, t, L, 0.08, 0.2, d); osc('sine', 221.5 * p, 331.5 * p, t, L, 0.08, 0.2, d); osc('sine', 440 * p, 660 * p, t, L, 0.08, 0.06, d); },
+      snap: (t, d, p) => { noise('white', 'bandpass', 2600 * p, 2000 * p, 1.6, t, 0.0005, 0.03, 0.5, d); osc('sine', 900 * p, 500 * p, t, 0.001, 0.035, 0.18, d); },
+      sweepdown: (t, d, p) => { noise('pink', 'bandpass', 5000 * p, 300 * p, 1.1, t, 0.04, 0.3, 1.2, d); osc('triangle', 900 * p, 180 * p, t, 0.02, 0.3, 0.1, d); },
     };
     for (const c of cues) {
       if (!S[c.name]) unknown.add(c.name);
       const known = !!S[c.name], dest = new Tone.Gain(Math.pow(10, ((c.gain || 0) - (known ? 0 : 6)) / 20)).connect(bus);
       (known ? S[c.name] : S.tick)(c.t, dest, c.pitch || 1, c);
+      // haptic: a short low-frequency press under the sound, so a landing is felt as well as heard (cue option haptic: true)
+      if (c.haptic) osc('sine', 62, 38, c.t, 0.003, 0.14, 0.38, dest);
     }
   }, total, 1, SR).then((buf) => {
     const x = new Uint8Array(buf.getChannelData(0).buffer.slice(0)); let s = '';
@@ -94,7 +108,7 @@ function toWav(f32, n) {
       await page.setContent('<!doctype html><title>sfx</title>'); await page.addScriptTag({ path: toneJs });
       const r = await page.evaluate(inPage, { cues, total, SR });
       await page.close();
-      for (const u of r.unknown) console.warn(`warning ${f}: unknown sound "${u}", using a soft tick (known: tick click pop whoosh chime thump riser slam lock ping)`);
+      for (const u of r.unknown) console.warn(`warning ${f}: unknown sound "${u}", using a soft tick (known: tick click pop whoosh chime thump riser slam lock ping hit whip sparkle type boom swell snap sweepdown)`);
       const raw = Buffer.from(r.b64, 'base64'), { pcm, peak } = toWav(new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4), Math.round(total * SR));
       const out = path.join(outDir, path.basename(f).replace(/\.sfx\.json$|\.json$/, '') + '.wav'); fs.writeFileSync(out, pcm);
       console.log(`${out}  ${total.toFixed(2)} s  ${cues.length} cues  ${peak ? 'peak ' + (20 * Math.log10(peak)).toFixed(1) + ' dBFS' : 'silent (no cues)'}`);

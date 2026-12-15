@@ -36,6 +36,8 @@ set -euo pipefail
 LANG_CODE=${LANG_CODE:-en}
 SCENES=${SCENES:?set SCENES="s01 s02 ..."}
 MOTION=${MOTION:-out/motion}; VOICE=${VOICE:-narration/final/$LANG_CODE}; SFX=${SFX:-out/sfx}; OUT=${OUT:-out/final}
+# defaults come from project.json (the brief); a value already in the environment wins
+if [ -f project.json ] && command -v node >/dev/null; then eval "$(node "$(dirname "$0")/lib/project.js" env 2>/dev/null)"; fi
 XF=${XF:-0.4}; LUFS=${LUFS:--16}; SFX_DB=${SFX_DB:--3}; KEEP_WORK=${KEEP_WORK:-0}
 SR=48000
 mkdir -p "$OUT"

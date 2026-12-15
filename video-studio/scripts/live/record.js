@@ -11,7 +11,7 @@
 //   ...drive the page (see drive.js)...
 //   await rec.finish();   // saves out/video/<name>/{*.webm, marks.json, boxes.json, guard.json, mask.json}
 //
-// Options: viewport {width,height} (default 1920x1080), auth, mask[], maskBlur (12), allow[] (omit = no guard), sync (true:
+// Options: viewport {width,height} (default from the brief: 1920x1080 desktop view, 540x960 mobile view), mobile (phone layout; default on for mobile view), auth, mask[], maskBlur (12), allow[] (omit = no guard), sync (true:
 // a magenta calibration flash on a blank page before anything else). Env: CHROME_CHANNEL (default 'chrome'; an EMPTY
 // string uses Playwright's bundled Chromium, install it with: npx playwright install chromium), HEADED=1 shows the window.
 //
@@ -32,7 +32,13 @@ try { ({ chromium } = require(require.resolve('playwright', { paths: [process.cw
 const maskLib = require('./mask');
 const guardLib = require('./guard');
 
-async function startScene(name, { auth, viewport = { width: 1920, height: 1080 }, mask, maskBlur = 12, allow, sync = true } = {}) {
+const PJ = require('../lib/project.js');
+// Default viewport follows the brief: desktop view 1920x1080, mobile view 540x960 with a phone layout (touch, mobile user agent
+// hints). Pass viewport to override. The recording is always the size of the viewport; cut-scene.js fits it into the video frame.
+async function startScene(name, { auth, viewport, mobile, mask, maskBlur = 12, allow, sync = true } = {}) {
+  const RV = PJ.recordViewport(PJ.read());
+  if (!viewport) viewport = { width: RV.width, height: RV.height };
+  if (mobile === undefined) mobile = viewport.width < 800 && RV.mobile;
   if (auth && !fs.existsSync(auth)) throw new Error(`Missing saved login ${auth}. Sign in yourself once: npx playwright codegen --save-storage=${auth} <url> (never type passwords for the user)`);
   // Real Google Chrome by default (not the desktop app's built-in pane): full 1920x1080 desktop layout.
   const channel = process.env.CHROME_CHANNEL === undefined ? 'chrome' : process.env.CHROME_CHANNEL;
@@ -42,7 +48,7 @@ async function startScene(name, { auth, viewport = { width: 1920, height: 1080 }
   try { browser = await chromium.launch(launchOpts); }
   catch (e) { throw new Error(`could not start ${channel ? 'Chrome (channel "' + channel + '")' : 'Chromium'}: ${e.message.split('\n')[0]}\n  Fallback: npx playwright install chromium   then run with CHROME_CHANNEL= (empty)`); }
   const dir = `out/video/${name}`; fs.mkdirSync(dir, { recursive: true });
-  const context = await browser.newContext({ viewport, storageState: auth, recordVideo: { dir, size: viewport } });
+  const context = await browser.newContext({ viewport, storageState: auth, recordVideo: { dir, size: viewport }, ...(mobile ? { isMobile: true, hasTouch: true } : {}) });
   // Install everything that must exist before the first paint, BEFORE any navigation.
   if (mask && mask.length) await maskLib.install(context, mask, { blur: maskBlur });
   const guard = allow ? await guardLib.install(context, allow) : null;

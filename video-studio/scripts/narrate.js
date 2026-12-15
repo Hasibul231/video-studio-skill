@@ -27,6 +27,8 @@
 //             exists is never requested again, so re-running after editing one scene pays for that scene only.
 //   dry run   --dry-run prints characters per scene and the total, and calls nothing (not even the balance).
 //   --yes     without it the script prints the plan and refuses to call the API. Spending is the user's decision.
+//   approval  paid requests also need both approvals (scripts/approve.js): the script is final and the picture is ready,
+//             each confirmed by the user in chat. A dry run reports the approval state and never blocks.
 //   ledger    every real request is appended to narration/LEDGER.md (scene, characters, date; never the key).
 //   floor     the balance is read before EACH request; the run stops if the request would leave it below
 //             CREDIT_FLOOR. Characters are used as the cost estimate (flash/turbo models cost less).
@@ -44,7 +46,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { execFileSync, spawnSync } = require('child_process');
-const LEAD = Number(process.env.LEAD ?? 0.8), GAP = 0.5, TAIL = Number(process.env.TAIL ?? 1.2), SR = 48000; // LEAD and TAIL: env, see header
+const PROJ = (() => { try { return require('./lib/project.js').read() || {}; } catch { return {}; } })();   // defaults come from the brief, so a forgotten `. ./env.sh` cannot change them
+const LEAD = Number(process.env.LEAD ?? PROJ.lead ?? 0.8), GAP = 0.5, TAIL = Number(process.env.TAIL ?? PROJ.tail ?? 1.2), SR = 48000; // LEAD and TAIL: env, else project.json, else 0.8 / 1.2
 
 // ---- arguments and environment -------------------------------------------------------------------------------
 const args = process.argv.slice(2);
@@ -164,7 +167,10 @@ async function runEleven() {
   console.log(`ElevenLabs plan: lang ${lang}, model ${model}, credit floor ${floor}`);
   for (const s of scenes) console.log(`  ${s.name}: ${String(s.text.length).padStart(5)} characters  ${s.cached ? 'cached (free)' : 'NEW request'}`);
   console.log(`  total ${scenes.reduce((n, s) => n + s.text.length, 0)} characters, of which ${cost} would be requested (${todo.length} request(s))`);
-  if (dry) { console.log('dry run: nothing was requested.'); return; }
+  // Approval gate: no paid request until the script and the picture are both approved in chat (approve.js).
+  const gate = require('./approve.js').check();
+  if (dry) { console.log('approvals: ' + (gate.ok ? 'READY' : 'BLOCKED') + ' (' + gate.lines.join('; ') + ')'); console.log('dry run: nothing was requested.'); return; }
+  if (todo.length && !gate.ok) { console.error('Voice generation is blocked until the user approves the script and the picture in chat:'); gate.lines.forEach((l) => console.error('  ' + l)); console.error('Check with: node scripts/approve.js status'); process.exit(2); }
   if (todo.length && !yes) { console.error('Refusing to call the API without --yes (this spends credits). Review the plan, then add --yes.'); process.exit(2); }
   if (todo.length && !KEY) { console.error('ELEVENLABS_API_KEY is not set (environment or .env).'); process.exit(1); }
   const H = { 'xi-api-key': KEY };

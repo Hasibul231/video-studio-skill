@@ -7,7 +7,7 @@ Used straight from the skill folder (not copied into the project). `SKILL` is th
 
 | File | What it gives you |
 |---|---|
-| `record.js` | `startScene(name, {mask, maskBlur, allow, auth, viewport, sync})`: real Chrome, 1920×1080, cursor dot, smooth `glide`, `mark`, `box`, a calibrated start mark, `verifyMask`, `finish` |
+| `record.js` | `startScene(name, {mask, maskBlur, allow, auth, viewport, sync})`: real Chrome (viewport from the brief: 1920×1080 for desktop view, 540×960 with a phone layout for mobile view), cursor dot, smooth `glide`, `mark`, `box`, a calibrated start mark, `verifyMask`, `finish` |
 | `overlay.js` | `spotlight`, `clearSpotlight`, `clickRing`, `caption`, `highlightClick` (drawn in the page, so they are in the video) |
 | `mask.js` | blur secret fields before the first paint, verify it, watch while recording, make an unmasked reference for the scanner |
 | `guard.js` | read-only click guard (allow list of selectors) |
@@ -23,7 +23,7 @@ A live scene is a scene like any other: a name `sNN`, text in `narration/scenes.
 
 1. **Voice and cues.** Put the scene's text in `narration/scenes.json` and run `node "$SKILL/scripts/narrate.js" en --scenes=s02`. You get `narration/final/en/s02.wav` and `narration/cues/en/s02.json`.
 2. **Record.** Start from `example-walkthrough.js`. The shape is `startScene('live', {mask: ['#apikey'], allow: ['nav a']})`, `page.goto`, `await rec.verifyMask()`, then `scene(rec, 's02', cues, [{at: 0.2, do: ...}, {at: at(cues, 1, 'phrase'), do: ...}])`, then `await rec.finish()`. Actions fire at cue times. `at(cues, i, 'phrase')` estimates the phrase from its character position (good to a few tenths of a second), so aim about 0.2 s early; the eye forgives early. A Playwright call costs 10 to 300 ms, so keep steps short and do slow waits before the scene or inside the lead-in. `finish()` writes `out/video/<name>/` with the `.webm`, `marks.json`, `boxes.json`, `guard.json`, `mask.json`.
-3. **Cut.** `node "$SKILL/scripts/live/cut-scene.js" s02 en` writes `out/motion/s02-en.mp4` (1920×1080, 30 fps, H.264, no audio, exactly the cue sheet's length, starting at the scene's start mark) plus `s02-en.cues.json`. Flags: `--video`, `--start-mark`, `--cues` or `--len`, `--out`, `--fps`, `--crf`, `--offset`, `--verify=<mark>`.
+3. **Cut.** `node "$SKILL/scripts/live/cut-scene.js" s02 en` writes `out/motion/s02-en.mp4` (the frame size from the brief, 30 fps, H.264, no audio, exactly the cue sheet's length, starting at the scene's start mark) plus `s02-en.cues.json`. Flags: `--video`, `--start-mark`, `--cues` or `--len`, `--out`, `--fps`, `--crf`, `--offset`, `--verify=<mark>`.
 4. **Mix.** `LANG_CODE=en SCENES="s01 s02" bash "$SKILL/scripts/mix-join.sh"`. Live scenes get no sound effects: `K.sfx` exists only in motion scenes, so add an `out/sfx/s02-en.wav` yourself if a click needs a sound.
 5. **Scan.** `scan-frames.js` on the raw recording and on the final mp4 (see Secrets).
 
@@ -88,3 +88,12 @@ One caption per click, in the viewer's language, literal to the interface text. 
 
 ## Not tested
 Real logged-in sites, scroll-heavy pages, mobile or other viewport sizes, headed mode, closed shadow roots and cross-origin iframes. Only a local demo page on macOS with Chrome was used. The spotlight and click ring use wall-clock CSS (a 0.35 s slide, a pulsing outline), so no two stills of one beat are identical and the spotlight can read as "about to press" while it slides over a button.
+
+## Mobile view (a phone-shaped recording)
+
+Set by the brief (`view: mobile` in `project.json`, or `VIEW=mobile`). What it does and why:
+- `record.js` records at **540×960** with `isMobile` and touch, so the product serves its phone layout (a test page reported a 540 px layout). It is not recorded at 1080×1920 because **Playwright does not scale a recording up**: a video larger than the viewport is the page in the corner of a grey canvas (tested). So the recording is the phone viewport, and the cut scales it up.
+- `cut-scene.js` scales it to the frame (an upscale by 2 for 1080×1920, so it is softer than a desktop recording). Keep product text large, spotlight the one thing that matters, and zoom in rather than showing a whole screen. If the recording is a different shape from the frame (a desktop recording in a vertical video, or the reverse) it is fitted inside with a dark margin, not stretched.
+- The caption and spotlight overlay shrink for a small viewport (caption 22 px, clear of the bottom controls).
+- `mask.reference` and `scan-frames.js` use the same viewport, so the masked-field proof works at the phone size. The reference screenshot and the video must be the same size.
+- Tested once, on a local demo page: layout, mask, cut to 1080×1920, mix and `qc.sh`. Not tested: a real logged-in product, a site that needs a real mobile user agent, or sharpness judged on a real phone screen.

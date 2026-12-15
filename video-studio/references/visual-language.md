@@ -28,7 +28,7 @@ Corollary: **don't reuse one container for everything.** A common failure is sta
 Why: a deck reads as "someone is presenting at me"; motion video earns attention by changing the picture to match the idea. Each rule removes one deck habit.
 - No bullet lists and no equal card grids that fade in together: they make the viewer read instead of watch, and they show everything at once so nothing is a beat.
 - No fade to black between scenes: it resets attention. Hand off with a shared motion instead (a dive into light, a door swinging open, a white-out) so the film feels like one journey.
-- Nothing perfectly still for more than about a second: a frozen frame reads as a stall. Add drift, parallax, a slow zoom, a pulse.
+- Nothing perfectly still for longer than the project's `max_still_s` (about a second for promos, up to 3 s for walkthroughs; `motion-density.js` checks the finished video): a frozen frame reads as a stall. Add drift, parallax, a slow zoom, a pulse.
 - One new idea per beat. If two things arrive, one has to leave first (the overlap audit checks this).
 - Real product footage floats in a browser or device frame and is revealed by a **smart zoom** on the part being explained, so the viewer knows where to look.
 - Text is a caption for a picture, never the picture. Big, high contrast, short.

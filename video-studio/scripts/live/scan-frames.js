@@ -48,8 +48,8 @@ const even = (b) => { const x = Math.floor(b.x / 2) * 2, y = Math.floor(b.y / 2)
 const probe = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=width,height,nb_read_frames', '-of', 'default=nw=1', video]).stdout.toString();
 const vw = Number((probe.match(/width=(\d+)/) || [])[1]), vh = Number((probe.match(/height=(\d+)/) || [])[1]), nFrames = Number((probe.match(/nb_read_frames=(\d+)/) || [])[1]);
 const rp = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'default=nw=1', ref]).stdout.toString();
-if (vw !== 1920 || vh !== 1080) { console.error(`video is ${vw}x${vh}, the boxes are in 1920x1080 pixels: scan a 1920x1080 file`); process.exit(2); }
-if (!/width=1920/.test(rp) || !/height=1080/.test(rp)) { console.error('the reference screenshot must be 1920x1080 (same viewport as the recording)'); process.exit(2); }
+const rw = Number((rp.match(/width=(\d+)/) || [])[1]), rh = Number((rp.match(/height=(\d+)/) || [])[1]);
+if (vw !== rw || vh !== rh) { console.error(`video is ${vw}x${vh} but the reference screenshot is ${rw}x${rh}: they must be the same size (same viewport as the recording), and the boxes are in those pixels`); process.exit(2); }
 
 const gradients = (g, w, h) => { const gx = new Float32Array(w * h), gy = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x + 1 < w) gx[i] = g[i + 1] - g[i]; if (y + 1 < h) gy[i] = g[i + w] - g[i]; } return [gx, gy]; };
 const norm = ([gx, gy]) => { let s = 0; for (let i = 0; i < gx.length; i++) s += gx[i] * gx[i] + gy[i] * gy[i]; return Math.sqrt(s); };

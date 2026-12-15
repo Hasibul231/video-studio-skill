@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Feed scene starter</title>
+<link rel="stylesheet" href="lib/fonts.css">   <!-- chosen fonts (fonts.js): sets --f-head --f-body --f-cap -->
+<style>
+  html,body{margin:0;background:#0b1620;overflow:hidden}
+  #stage{position:relative;width:var(--W,1080px);height:var(--H,1920px);overflow:hidden;font-family:var(--f-body,system-ui,sans-serif);color:#fff;
+         background:radial-gradient(1400px 900px at 30% 15%,#17475a,#0b1620 70%)}
+  #cam{position:absolute;inset:0}
+  h1{font-family:var(--f-head,var(--f-body,system-ui,sans-serif))}   /* headlines use the headline font; everything else the body font */
+  .o{position:absolute;opacity:0;visibility:hidden}
+  /* The hook is visible at t=0 (never a blank first frame). Big type, few words, safe from the app's bottom controls. */
+  #hook{position:absolute;left:60px;right:60px;top:var(--hookTop,300px);margin:0;font-size:120px;line-height:1.05;font-weight:800;letter-spacing:-1px}
+  #hook em{font-style:normal;color:#ffd166}
+  #ul{position:absolute;left:60px;top:var(--ulTop,560px);width:380px;height:12px;border-radius:6px;background:#ffd166}
+  #stat{position:absolute;left:60px;top:var(--statTop,700px);font-size:200px;font-weight:800;color:#34c38f}
+  #statlab{position:absolute;left:64px;top:var(--labTop,930px);font-size:44px;opacity:.8}
+</style></head>
+<body><div id="stage"><div id="cam">
+  <h1 id="hook"></h1>
+  <div class="o" id="ul"></div>
+  <div class="o" id="stat">0</div>
+  <div class="o" id="statlab"></div>
+</div></div>
+<script src="lib/gsap.min.js"></script><script src="lib/kit-min.js"></script><script src="lib/energy.js"></script>
+<script>
+// A feed scene in four beats, each tied to a sentence of the cue sheet so the picture lands on the voice:
+//   hook (kinetic words, visible from t=0) -> underline on the key word -> a counted number -> a before/after or flow.
+// Every effect starts hidden and ends hidden (E and G guarantee it), so nothing overlaps the next beat: run
+// audit.js after every change. Numbers shown in a counter must be CONFIRMED by the owner. Do not invent figures.
+window.__init = (cues) => {
+  const COPY = { en: { h: 'Stop losing <em>customers</em> to slow replies', n: 'Confirmed figure goes here', lab: 'what this number means' } }[K.lang] || {};
+  // lay out from the frame: a vertical frame is tall, so the hook sits in the upper third and the proof in the middle
+  const R = document.documentElement.style, V = K.vertical, ft = (a, b) => Math.round(K.h * (V ? a : b));
+  R.setProperty('--hookTop', ft(0.17, 0.2) + 'px'); R.setProperty('--ulTop', ft(0.17, 0.2) + (V ? 270 : 230) + 'px');
+  R.setProperty('--statTop', ft(0.4, 0.42) + 'px'); R.setProperty('--labTop', ft(0.4, 0.42) + 240 + 'px');
+  document.getElementById('hook').innerHTML = COPY.h;
+  document.getElementById('statlab').textContent = COPY.lab;
+  const tl = gsap.timeline({ paused: true });
+  const s = (i) => K.at(cues, Math.min(i, cues.sent.length - 1));
+
+  // beat 1: the hook words pop in on the first sentence (the first word starts at t=0.1, so frame 0 is never empty)
+  let t = E.words(tl, '#hook', 0.1, { stagger: 0.1 });
+  // beat 2: underline the key word, then a small push-in for emphasis
+  t = Math.max(t, s(0) + 0.6);
+  E.highlight(tl, '#ul', t); E.push(tl, '#cam', t, 2.0, 1.04);
+  // beat 3: leave the hook cleanly, then count up the confirmed number and burst when it lands
+  const t3 = Math.max(s(1), t + 1.4);
+  const outEnd = E.out(tl, '#hook,#ul', t3);
+  tl.fromTo('#stat', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power3.out' }, outEnd);
+  tl.fromTo('#statlab', { autoAlpha: 0 }, { autoAlpha: 0.8, duration: 0.3 }, outEnd + 0.2);
+  const cEnd = G.counter(tl, '#stat', outEnd + 0.2, 1.1, 1234, { sep: ',' });
+  E.burst(tl, 330, Math.round(K.h * 0.4) + 120, cEnd, { n: 14 });
+  // beat 4: flow of steps on the next sentence (drawn one by one, vertical on a vertical frame)
+  const t4 = Math.max(s(2), cEnd + 1.6);
+  E.out(tl, '#stat,#statlab', t4 - 0.4);
+  G.flow(tl, ['Ask', 'Answer', 'Done'], t4, { y: ft(0.38, 0.4) });
+
+  K.captions(tl, cues); // captions sit above the platform's own controls (K.capBottom); keep content above them
+  K.finish(tl, cues);
+};
+</script></body></html>

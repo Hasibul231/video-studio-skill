@@ -38,9 +38,13 @@ Facts below were read from each project's public GitHub or licence page, and fro
 
 Packages pulled in transitively in the test install (licence read from each installed package.json): playwright-core Apache-2.0; standardized-audio-context MIT; automation-events MIT; tslib 0BSD; @babel/runtime MIT. `fsevents` (an optional macOS dependency of playwright) is MIT per npm; it was not present in the test install.
 
+## Fonts (`scripts/fonts.js`)
+
+No font files are bundled in this repository. When a user runs `fonts.js`, it downloads the chosen families into that user's own project from the Google Fonts CSS API (fonts.googleapis.com and fonts.gstatic.com) or from the `@fontsource/<family>` npm packages. All 27 families in `scripts/lib/fonts.json` are **SIL Open Font License 1.1** according to their `@fontsource` package metadata (`npm view @fontsource/<id> license`, read at publishing time), which allows commercial use and embedding in video. A family a user adds that is not in the list may have a different licence; read it first. A user's own font file is accepted only with a licence statement, and the skill never fetches paid fonts. Google Fonts' terms of service for the API itself were not reviewed here.
+
 ## Flags
 
 - No GPL/LGPL/AGPL package is installed by `setup.sh`.
 - GSAP is free of charge but under its own licence with a stated restriction (above). This is the one non-OSI package the skill installs.
 - blender-mcp is GPL-3.0 (from v2.4.0) and Remotion has a company licence: neither is installed or bundled, but a user who follows those references takes on those terms.
-- Could not verify: Manim's licence, Chrome's current terms, ElevenLabs commercial-voice terms, the full text of Remotion's licence beyond the LICENSE.md summary, and the specific licences of video-shotcraft's bundled audio.
+- Fonts: licences read from npm metadata only; the individual font licence files were not reviewed. Could not verify: Manim's licence, Chrome's current terms, ElevenLabs commercial-voice terms, the full text of Remotion's licence beyond the LICENSE.md summary, and the specific licences of video-shotcraft's bundled audio.

@@ -1,0 +1,24 @@
+{
+  "_note": "Starting points for a new project, chosen from general knowledge of each platform. They are NOT verified against the platforms' current specs: check the platform's own help pages before the final export. intake.js merges platform + type into project.json.",
+  "platforms": {
+    "youtube":        { "label": "YouTube (landscape)",        "size": "1920x1080", "length_s": [60, 480], "short_form": false, "ui_safe_bottom_px": 0,   "note": "16:9. Chapters help for videos over 3 minutes. Provide captions as a file as well." },
+    "youtube_shorts": { "label": "YouTube Shorts",             "size": "1080x1920", "length_s": [15, 60],  "short_form": true,  "ui_safe_bottom_px": 380, "note": "9:16. Keep text out of the bottom and right edge where the app draws its buttons." },
+    "instagram_reels":{ "label": "Instagram Reels",            "size": "1080x1920", "length_s": [15, 60],  "short_form": true,  "ui_safe_bottom_px": 380, "note": "9:16. Text near the top and bottom can be covered by the app." },
+    "tiktok":         { "label": "TikTok",                     "size": "1080x1920", "length_s": [15, 60],  "short_form": true,  "ui_safe_bottom_px": 420, "note": "9:16. The caption and button column cover the bottom and right edge." },
+    "facebook_feed":  { "label": "Facebook feed (4:5)",        "size": "1080x1350", "length_s": [15, 90],  "short_form": false, "ui_safe_bottom_px": 0,   "note": "4:5 uses most of the mobile feed. Most people watch muted, so captions are essential." },
+    "facebook_reels": { "label": "Facebook Reels",             "size": "1080x1920", "length_s": [15, 60],  "short_form": true,  "ui_safe_bottom_px": 380, "note": "9:16." },
+    "linkedin":       { "label": "LinkedIn feed (square)",     "size": "1080x1080", "length_s": [30, 90],  "short_form": false, "ui_safe_bottom_px": 0,   "note": "1:1. Mostly watched muted; open on the problem and keep captions large." },
+    "x":              { "label": "X (landscape)",              "size": "1920x1080", "length_s": [15, 140], "short_form": false, "ui_safe_bottom_px": 0,   "note": "16:9." },
+    "website":        { "label": "Website or embed",           "size": "1920x1080", "length_s": [30, 180], "short_form": false, "ui_safe_bottom_px": 0,   "note": "16:9. Autoplay is usually muted: captions on." },
+    "meeting":        { "label": "Presented in a meeting",     "size": "1920x1080", "length_s": [60, 420], "short_form": false, "ui_safe_bottom_px": 0,   "note": "16:9, played in a room with sound, usually with a presenter." }
+  },
+  "types": {
+    "promo":       { "label": "Promo or launch",        "pace": "promo", "energy": "high",   "lead": 0.4, "tail": 0.7, "xf": 0.3, "sfx_db": -3, "voices": 2, "hook_s": 3,  "change_every_s": 2, "max_still_s": 1.2, "spine": "promo" },
+    "story":       { "label": "Feed or YouTube story",  "pace": "promo", "energy": "high",   "lead": 0.4, "tail": 0.7, "xf": 0.3, "sfx_db": -3, "voices": 2, "hook_s": 3,  "change_every_s": 2, "max_still_s": 1.2, "spine": "story" },
+    "explainer":   { "label": "Explainer",              "pace": "calm",  "energy": "medium", "lead": 0.6, "tail": 0.9, "xf": 0.4, "sfx_db": -3, "voices": 2, "hook_s": 5,  "change_every_s": 3, "max_still_s": 1.5, "spine": "story" },
+    "pitch":       { "label": "Pitch or sales video",   "pace": "calm",  "energy": "medium", "lead": 0.8, "tail": 1.2, "xf": 0.4, "sfx_db": -3, "voices": 2, "hook_s": 20, "change_every_s": 3, "max_still_s": 1.5, "spine": "pitch" },
+    "walkthrough": { "label": "Product walkthrough",    "pace": "calm",  "energy": "low",    "lead": 0.8, "tail": 1.2, "xf": 0.4, "sfx_db": -4, "voices": 1, "hook_s": 10, "change_every_s": 4, "max_still_s": 3,   "spine": "walkthrough" },
+    "other":       { "label": "Other",                  "pace": "calm",  "energy": "medium", "lead": 0.8, "tail": 1.2, "xf": 0.4, "sfx_db": -3, "voices": 2, "hook_s": 5,  "change_every_s": 3, "max_still_s": 1.5, "spine": "story" }
+  },
+  "short_form_overrides": { "pace": "promo", "energy": "high", "lead": 0.3, "tail": 0.5, "xf": 0.25, "change_every_s": 2, "max_still_s": 1.2, "hook_s": 2 }
+}

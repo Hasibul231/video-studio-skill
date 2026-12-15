@@ -6,9 +6,14 @@ window.K = {
   q: new URLSearchParams(location.search),
   get lang() { return this.q.get('lang') || 'en'; },
   get captionsOn() { return this.q.get('cap') !== '0'; },   // ?cap=0 is the mute test
+  // frame size comes from the page URL (capture.js adds &w=&h= from SIZE or project.json); lay scenes out from K.w and K.h
+  get w() { return +this.q.get('w') || 1920; },
+  get h() { return +this.q.get('h') || 1080; },
+  get vertical() { return this.h > this.w; },
+  get capBottom() { return this.vertical ? 260 : 56; },   // captions sit higher on vertical video, clear of the app's own controls
   sfxLog: (window.__sfx = []),
-  // record a sound cue; sfx-render.js renders them offline. Names: tick click pop whoosh chime thump riser slam lock ping.
-  // Optional extras: {gain: dB, pitch: ratio, dur: seconds (riser only; t is where the rise starts)}.
+  // record a sound cue; sfx-render.js renders them offline. Names: tick click pop whoosh chime thump riser slam lock ping hit whip sparkle type boom swell snap sweepdown.
+  // Optional extras: {gain: dB, pitch: ratio, dur: seconds (riser and swell; t is where the rise starts), haptic: true (adds a low press under impacts)}.
   sfx(t, name, extra) { this.sfxLog.push(Object.assign({ t, name }, extra || {})); },
   // start time of sentence i, optionally shifted to where a phrase falls inside it. This is an ESTIMATE by character
   // position (a few tenths of a second off); tight in-sentence sync needs real word timestamps.
@@ -31,7 +36,7 @@ window.K = {
   captions(tl, cues) {
     if (!this.captionsOn) return;
     const bar = document.createElement('div');
-    bar.id = 'cap'; bar.style.cssText = 'position:absolute;left:160px;right:160px;bottom:56px;padding:16px 28px;border-radius:14px;background:rgba(8,20,30,.78);color:#fff;font:600 36px/1.35 system-ui,sans-serif;text-align:center;opacity:0';
+    bar.id = 'cap'; bar.style.cssText = `position:absolute;left:${this.vertical ? 48 : 160}px;right:${this.vertical ? 48 : 160}px;bottom:${this.capBottom}px;padding:16px 28px;border-radius:14px;background:rgba(8,20,30,.78);color:#fff;font-weight:600;font-size:${this.vertical ? 46 : 36}px;line-height:1.35;font-family:var(--f-cap,system-ui,sans-serif);text-align:center;opacity:0`;
     document.getElementById('stage').appendChild(bar);
     cues.sent.forEach((s) => {
       tl.set(bar, { textContent: s.text }, s.t0);
@@ -45,3 +50,5 @@ window.K = {
     window.__seek = (t) => { this.now = t; tl.time(Math.min(t, cues.total), false); };
   },
 };
+// size the stage from the URL: scenes use var(--W) and var(--H), or K.w and K.h, so one scene file can serve another frame size
+(function () { const st = document.getElementById('stage'); document.documentElement.style.setProperty('--W', K.w + 'px'); document.documentElement.style.setProperty('--H', K.h + 'px'); if (st) { st.style.width = K.w + 'px'; st.style.height = K.h + 'px'; } })();

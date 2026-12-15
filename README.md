@@ -1,32 +1,84 @@
-# video-studio (a Claude Code skill)
+# video-studio: an AI agent skill for making professional videos (pitch, explainer, promo, YouTube, Shorts, Reels, TikTok)
 
-A skill for Claude Code that guides an agent through making pitch videos, product walkthroughs, animated explainers and promo videos: script first, narration-led timing, deterministic HTML/GSAP motion scenes rendered frame by frame with Playwright and real Chrome, optional highlighted screen recordings of a live product, sound effects, and a loudness-checked ffmpeg mix, with review gates (mute test, overlap audit, contact sheets, QC). The bundled scripts do the mechanical work; the references hold what was learned.
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+**video-studio** is a skill for [Claude Code](https://claude.com/claude-code) that guides a coding agent through making a polished short video end to end: a pitch, a product walkthrough, an animated explainer, a promo, or a vertical video for YouTube Shorts, Instagram Reels, TikTok, Facebook or LinkedIn. You describe the video; the agent asks what it needs first, then writes the story and script, builds animated scenes in code, records your real product if you want it shown, generates a human-sounding voice, adds sound effects and mixes the result, with checks at every step.
+
+It is built around one idea that keeps long agent sessions from drifting: **the project's decisions live in files, not in chat**, so a cleared or compacted session picks up exactly where it stopped.
+
+## What it does
+
+- **Asks first, then tunes everything to the answers.** Topic, platform (YouTube, Shorts, Reels, TikTok, Facebook, LinkedIn, X, website, meeting), type (promo, story, explainer, pitch, walkthrough) and **mobile or desktop view**. It saves them to `project.json`, `BRIEF.md`, `DECISIONS.md`, `TODO.md`, `STORY.md`, `FACTS.md` and `RESUME.md`, and sets frame size, length, pace, voices and checks from them.
+- **Story and script before pixels.** A hook, stakes and turn for feed and YouTube videos; every factual claim listed in `FACTS.md` and confirmed before it is spoken.
+- **Voice only after approval.** It suggests voices by video type (one male-leaning and one female-leaning voice is the default), connects to ElevenLabs by API key or plugin, and refuses to generate paid audio until you have approved the script and the picture (`approve.js` stores a hash, so a later edit blocks generation until you confirm again).
+- **Motion and infographics from code.** Kinetic type, camera moves, counters, bar and ring charts, flows and before/after scenes on a deterministic HTML and GSAP timeline, rendered frame by frame in real Chrome. Every frame is a function of time, so renders repeat exactly.
+- **Professional fonts.** `fonts.js` suggests a pairing for the video type and language and installs it as local files from Google Fonts, Fontsource or your own licensed file; `fonts.js verify` fails a scene that falls back to a default font. Bangla, Arabic and Devanagari have their own pairings.
+- **Live product recording, safely.** Highlights, click rings and captions drawn into the page, secret fields blurred from the first frame, a read-only click guard, and a frame scan that proves the mask held.
+- **Sound and mix.** Synthesised sound-effect cues placed on the frame of each visual event, a mix levelled to -16 LUFS with ducking and crossfades, optional licensed music.
+- **Checks that measure.** Speaking-pace and pause check, overlap audit, motion-density check, loudness and true peak, caption speed, black-frame and silence detection, a mute test, caption files (`.srt`) and a thumbnail frame.
+
+## What you can make
+
+| Video | Typical shape |
+|---|---|
+| Product promo or launch | 15 to 60 s, hook in 3 s, vertical or landscape |
+| YouTube video or Short | story spine, retention beats, thumbnail frame |
+| Instagram Reel, TikTok | 9:16, captions from frame one, big type |
+| Explainer or pitch | calm pace, one idea per beat, for decision makers |
+| Product walkthrough | real recording with highlights and captions, secrets masked |
+
+## Install
+
+```bash
+git clone https://github.com/Hasibul231/video-studio-skill.git
+mkdir -p ~/.claude/skills
+cp -R video-studio-skill/video-studio ~/.claude/skills/video-studio
+```
+
+Or unzip the packaged `video-studio.skill` into `~/.claude/skills`. Restart Claude Code (or start a new session) so it picks up the skill.
+
+## Use it
+
+Just ask Claude Code, in plain words:
+
+> Make a 45 second vertical TikTok promo for my parcel-locker app. Two voices, captions on.
+
+> I need a 4 minute pitch video for our leadership team that shows how our assistant answers staff questions.
+
+> Make a YouTube walkthrough of our dashboard (desktop view), and mask the API key field.
+
+The agent starts by asking what it needs, then works through the steps and stops for your yes at the points that cost money or are hard to undo. **[USAGE.md](USAGE.md)** is a plain guide for the person making the video: the questions it asks, the project files it keeps, where you say yes, and how to resume.
 
 ## Who it is for
 
-People who ask a coding agent to make a short video (about 15 seconds to a few minutes) and want it repeatable and checkable: founders, product and marketing people, and developers comfortable running a few shell commands. It is not a video editor and not a hosted service.
+People who ask a coding agent to make a short video (about 15 seconds to a few minutes) and want it repeatable and checkable: founders, product and marketing people, and developers comfortable running a few terminal commands. It is not a video editor, and it does not edit existing footage.
 
 ## The three core ideas
 
-1. **Narration leads, picture follows.** Viewers trust a voice and a picture that agree; a visual that lands early or late reads as a mistake. So the words are locked first, every timing comes from them (a cue sheet per scene), and each change on screen starts when its sentence starts. Why: it removes guessing about timing and makes scenes easy to re-time when the script changes.
-2. **A picture for every idea.** Many people watch muted or in a second language, so an idea without its own image is lost. Each idea gets a noun, a verb and a motion that shows it. Why: it passes the "mute test" (stills with captions off still make sense).
-3. **Every frame is a function of time.** Scenes are driven by a paused timeline, never by timers, CSS transitions or video playback. Why: renders repeat exactly, can run in parallel, and one scene can be fixed and re-rendered alone. `lint-scene.sh` flags the usual offenders.
+1. **Narration leads, picture follows.** Viewers trust a voice and a picture that agree, so the words are locked first and every timing comes from the real voice.
+2. **A picture for every idea.** Many people watch muted or in a second language. Each idea gets a noun, a verb and a motion that shows it, and passes a mute test.
+3. **Every frame is a function of time.** Scenes are driven by a paused timeline, never timers, CSS transitions or video playback, so renders repeat exactly, run in parallel, and one scene can be fixed and re-rendered alone.
+
+The reasons behind each rule are in `video-studio/references/`.
 
 ## What is in the box
 
 ```
 video-studio/
-  SKILL.md                      the workflow the agent follows (Steps 0 to 9, hard rules)
+  SKILL.md                workflow the agent follows (Steps 0 to 9, hard rules, release bar)
   scripts/
-    setup.sh preflight.sh       project setup and machine check
-    narrate.js                  script -> voice file + cue sheet per scene (macOS say, or ElevenLabs)
-    capture.js                  render a motion scene to mp4, or review stills
-    lint-scene.sh audit.js      pre-render lint, overlap audit
-    contact-sheet.sh qc.sh      pacing sheet, final-video checks
-    sfx-render.js mix-join.sh   synthesised sound effects, mix + join + loudness
-    live/                       live-product recording helpers: record, overlay, mask, guard, drive, cut-scene, scan-frames, one example
-  references/                   video types, visual language, live recording, narration and audio, review gates, tools, Blender, lessons
-  assets/starter/               scene.html (scene template) and kit-min.js (the small scene kit)
+    intake.js track.js    ask-and-save project context, task list, decisions, ready check
+    approve.js            script and picture approval gate for paid voice
+    setup.sh preflight.sh project setup and machine check
+    narrate.js            script -> voice file + cue sheet per scene (ElevenLabs, or macOS say for drafts)
+    capture.js            render a motion scene to mp4 or review stills
+    fonts.js              suggest, install (Google Fonts, Fontsource, own file) and verify fonts
+    lint-scene.sh audit.js pace-check.js motion-density.js   pre-render and timing checks
+    sfx-render.js mix-join.sh add-music.sh   sound effects, mix, join, loudness, music bed
+    qc.sh cues-to-srt.js thumbnail.sh contact-sheet.sh      final checks and share files
+    live/                 live-product recording: record, overlay, mask, guard, drive, cut-scene, scan-frames
+  references/             video types, story and motion, typography, visual language, energy kit, live recording, narration and audio, pacing, review gates, lessons
+  assets/starter/         scene and feed-scene templates, the small scene kit, the energy kit
 ```
 
 ## Requirements
@@ -38,57 +90,58 @@ video-studio/
 - Optional: an ElevenLabs API key for a real voice, kept in a git-ignored `.env`, never pasted in chat. Without it, macOS `say` is a draft stand-in for timing and layout only, not a release voice.
 - `setup.sh` installs `playwright`, `gsap` and `tone` from npm into your project (see THIRD_PARTY.md for their licences, including GSAP's own terms).
 
-## Quick start
+## Quick start (what the agent runs, so you can see each part)
 
-Every command below was run on one machine (macOS) in a throwaway project.
+Every command below was run on one machine (macOS) in a throwaway project. In practice you ask Claude Code for the video and the skill drives these steps.
 
 ```bash
-# 1. Install the skill, run from the folder that holds video-studio/ (personal skills live in ~/.claude/skills)
-mkdir -p ~/.claude/skills
-cp -R video-studio ~/.claude/skills/video-studio
-#    or, from the packaged file:  unzip video-studio.skill -d ~/.claude/skills
-
-# 2. In a new, empty project folder
 SKILL="$HOME/.claude/skills/video-studio"
 mkdir my-video && cd my-video
-bash "$SKILL/scripts/setup.sh"        # npm installs playwright, gsap, tone; copies the kit and scene template
-bash "$SKILL/scripts/preflight.sh"    # shows what is present or missing on your machine
 
-# 3. Smallest possible run: two scenes from the starter template
+# 1. Ask-and-save: topic, platform, type and view tune size, pace and checks
+node "$SKILL/scripts/intake.js" init --topic="Parcel lockers" --audience="Shoppers" \
+  --platform=youtube --type=explainer --view=desktop --connection=none
+bash "$SKILL/scripts/setup.sh"        # npm installs playwright, gsap, tone; copies the kit and templates
+bash "$SKILL/scripts/preflight.sh"    # shows what is present or missing on your machine
+node "$SKILL/scripts/track.js" status # the one-screen summary a resumed session reads first
+
+# 2. Two scenes of narration (a macOS voice stands in for drafts, no key and no cost)
 cat > narration/scenes.json <<'EOF'
 [
   {"en": "A question arrives. It is answered in seconds."},
   {"en": "Every answer comes from approved sources. Nothing is guessed."}
 ]
 EOF
-node "$SKILL/scripts/narrate.js" en            # macOS say stand-in: voice + cue sheets (no key, no cost)
+node "$SKILL/scripts/narrate.js" en
 cp motion/scene-template.html motion/s01.html
 cp motion/scene-template.html motion/s02.html
 
-# 4. Lint, render, review stills (mute test), audit, contact sheet
+# 3. Check, render, review
 bash "$SKILL/scripts/lint-scene.sh" motion/s01.html
 for s in s01 s02; do CUES=narration/cues/en/$s.json node "$SKILL/scripts/capture.js" motion/$s.html en; done
-CUES=narration/cues/en/s01.json node "$SKILL/scripts/capture.js" motion/s01.html en --stills=1,3 --nocap --out=out/stillrun
 CUES=narration/cues/en/s01.json node "$SKILL/scripts/audit.js" motion/s01.html en
-bash "$SKILL/scripts/contact-sheet.sh" out/motion/s01-en.mp4 out/frames/s01.png 2
 
-# 5. Sound effects, mix, join, quality check
+# 4. Sound effects, mix, join, quality check
 node "$SKILL/scripts/sfx-render.js" out/motion
 LANG_CODE=en SCENES="s01 s02" bash "$SKILL/scripts/mix-join.sh"
 bash "$SKILL/scripts/qc.sh" out/final/final-en.mp4 narration/cues/en/s*.json
 ```
 
-In practice you tell Claude Code what video you want and the skill drives these steps; the commands are here so you can see what it does and try each part. Restart Claude Code (or start a new session) after installing so it picks up the skill.
+The starter scene is a bare template, so a few WARN lines (short captions, a still moment) are expected on this tiny run; the final check reports no FAIL.
 
 ## Honest limits
 
 Copied from the skill's own "Verified vs untested" section:
 
-> Tested by running them (one Mac; real Chrome, Homebrew ffmpeg and Node): `capture.js`, `mix-join.sh`, `narrate.js` (say engine; the ElevenLabs engine only against a local mock server), `sfx-render.js` (judged by numbers, nobody listened), `audit.js`, `qc.sh`, `lint-scene.sh` (each against seeded good and bad input), and the live helpers (record, mask, guard, cut, scan) on one local demo page.
+> Tested by running them (one Mac; real Chrome, Homebrew ffmpeg and Node): `capture.js` (also at 1080x1920 with SIZE), `mix-join.sh`, `narrate.js` (say engine; the ElevenLabs engine only against a local mock server), `sfx-render.js` (judged by numbers, nobody listened), `audit.js`, `qc.sh`, `lint-scene.sh` (each against seeded good and bad input), `intake.js` (view, voices validation, overrides, upgrade of an old project), `track.js` and the tracking files (ready check, one task at a time, append-only decisions), `approve.js` (including live scenes), `pace-check.js`, `cues-to-srt.js`, `motion-density.js` (flags a seeded freeze), `thumbnail.sh`, `stitch-voices.py` (with a split real take), `selftest.sh` (38 checks, no network), the energy and infographic kit (`energy.js`: lint and audit clean and viewed as stills in a vertical frame, not watched in motion), and the live helpers on one local demo page, in desktop view and in mobile view (a 540×960 phone-layout recording cut to 1080×1920, then narrate with the stand-in voice, mix and `qc.sh`, run once end to end on the demo page).
 >
-> Not tested: the real ElevenLabs API (its response format comes from documentation), Blender, recording a real logged-in product, narration audio in non-Latin scripts, the bundled-Chromium fallback, Linux and Windows. There is no music-bed support in the mix script; music is described, not built. When you report to the user, say which of these your result depends on.
+> Run for real: an ElevenLabs voice through the plugin for five English promo scenes (and an earlier Bangla pitch), aligned with `align-words.py` (faster-whisper) into word-level cues.
+>
+> Fonts, tested by running `fonts.js`: suggest, list, choose and install from Google Fonts and from Fontsource, an unlicensed file refused, a family that does not exist, `verify` passing a good scene and failing one that uses an uninstalled font, English and Bangla stills. Not tested: `--source=file` with a real font file, `overlay.useFont` on a real site, and fonts judged on a real phone.
+>
+> Not tested: a full run with a paid voice since the restructure; `narrate.js`'s own ElevenLabs engine against the real API (its response format comes from documentation); two real voices stitched from two real takes; `add-music.sh` with a real track (only a generated tone); `align-words.py` and `pace-check.js` limits on non-Latin scripts beyond one Bangla run; Blender; recording a real logged-in product; the bundled-Chromium fallback; Linux and Windows; 9:16 renders beyond stills and the audit; the official skill-creator evals and description-optimisation loop (the CLI they need was not usable). Platform specs in `scripts/lib/profiles.json` come from general knowledge and are not checked against each platform's current help pages. When you report to the user, say which of these your result depends on.
 
-Added here: everything was tested on a single machine (macOS). The macOS `say` voice is a stand-in. Nobody has listened to the sound effects. The notes about other projects in `references/tools-and-alternatives.md` come from those projects' public pages as read once and may be out of date.
+Added here: everything was tested on a single machine (macOS). The macOS `say` voice is a stand-in for drafts. Nobody has listened to the synthesised sound effects. The notes about other projects in `video-studio/references/tools-and-alternatives.md` come from those projects' public pages as read once and may be out of date.
 
 ## How it was tested
 

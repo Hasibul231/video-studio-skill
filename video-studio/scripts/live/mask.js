@@ -127,12 +127,14 @@ function watch(page, selectors, { intervalMs = 250 } = {}) {
   return { stop: async () => { stopped = true; clearInterval(timer); while (busy) await new Promise((r) => setTimeout(r, 20)); return rep; } };
 }
 
-async function reference({ url, selectors, out, prepare, launch }) {
+async function reference({ url, selectors, out, prepare, launch, viewport }) {
+  const PJ = require('../lib/project.js'), RV = PJ.recordViewport(PJ.read());
+  viewport = viewport || { width: RV.width, height: RV.height };   // same viewport as the recording
   const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), __dirname] }));
   const channel = process.env.CHROME_CHANNEL === undefined ? 'chrome' : process.env.CHROME_CHANNEL;
   const browser = await chromium.launch(launch || (channel ? { channel, headless: true, args: ['--hide-scrollbars'] } : { headless: true, args: ['--hide-scrollbars'] }));
   try {
-    const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();   // no mask, no recording
+    const page = await (await browser.newContext({ viewport, ...(viewport.width < 800 && RV.mobile ? { isMobile: true, hasTouch: true } : {}) })).newPage();   // no mask, no recording
     await page.goto(url); await page.evaluate(() => document.fonts.ready);
     if (prepare) await prepare(page);
     await page.waitForTimeout(300);

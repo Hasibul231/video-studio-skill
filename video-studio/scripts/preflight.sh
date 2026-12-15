@@ -39,3 +39,12 @@ if [ -n "${ELEVENLABS_API_KEY:-}" ] || ( [ -f .env ] && grep -q '^ELEVENLABS_API
 echo "== optional: Blender for 3D promo shots"
 if command -v blender >/dev/null 2>&1; then echo "ok   $(blender --version 2>/dev/null | head -1)"; elif [ -x /Applications/Blender.app/Contents/MacOS/Blender ]; then echo "ok   $(/Applications/Blender.app/Contents/MacOS/Blender --version 2>/dev/null | head -1)"; else echo "none Blender (only needed for 3D shots; see references/blender-3d.md)"; fi
 echo "== machine"; (sysctl -n hw.ncpu hw.memsize 2>/dev/null || nproc) | tr '\n' ' '; echo "(cpus, bytes of memory)"
+echo "== project context (scripts/intake.js)"
+if [ -f project.json ] && [ -f BRIEF.md ]; then echo "ok   BRIEF.md and project.json found: read BRIEF.md, then  . ./env.sh"; node "$(dirname "$0")/lib/project.js" get size 2>/dev/null | sed 's/^/     frame size: /'; else echo "MISS no BRIEF.md / project.json: ask the user what the video is about, the platform, the type and mobile or desktop view, then run intake.js init"; fi
+[ -f project.json ] && node "$(dirname "$0")/track.js" status 2>/dev/null | sed 's/^/     /' | head -6
+echo "== approvals before paid voice (scripts/approve.js)"
+if [ -f narration/scenes.json ]; then node "$(dirname "$0")/approve.js" status 2>/dev/null || echo "     (no approval yet: ask the user to confirm the script, then the picture; generation stays blocked until then)"; else echo "none no narration/scenes.json in this folder"; fi
+echo "== voice connection: one of these, chosen by the user"
+echo "     a) ElevenLabs API key in .env (node scripts/narrate.js, billed per request)"
+echo "     b) the ElevenLabs plugin (MCP) signed in (generate per scene through its tool; still needs the approvals above)"
+echo "     c) no paid voice: the macOS stand-in for drafts only"
