@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Scene template</title>
+<style>
+  html,body{margin:0;background:#0b1620;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;
+         background:radial-gradient(1200px 700px at 30% 20%,#17475a,#0b1620 70%)}
+  /* start every animated thing hidden; the timeline reveals it. The title is NOT hidden: it is visible at t=0 so a promo hook is never blank. */
+  .o{position:absolute;opacity:0;visibility:hidden}
+  .card{box-sizing:border-box;padding:0 28px;text-align:center;width:420px;height:200px;border-radius:24px;background:#12313f;border:2px solid #2a6b82;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+  .tick{width:84px;height:84px;border-radius:50%;background:#34c38f;display:flex;align-items:center;justify-content:center;font-size:52px}
+  h1{position:absolute;left:0;width:1920px;top:110px;margin:0;text-align:center;font-size:76px}
+</style></head>
+<body><div id="stage">
+  <h1 id="title"></h1>
+  <div class="o card" id="ask"  style="left:300px;top:420px"></div>
+  <div class="o card" id="ans"  style="left:1200px;top:420px;border-color:#34c38f"></div>
+  <div class="o tick" id="ok"   style="left:1380px;top:340px">✓</div>
+</div>
+<script src="lib/gsap.min.js"></script><script src="lib/kit-min.js"></script>
+<script>
+// A scene = one paused GSAP timeline built from the cue sheet. Each beat is tied to a sentence (K.at), so the
+// picture lands when the voice says it. Show a thing with autoAlpha (opacity + visibility together).
+// For a promo hook, start the first beat at time 0, not at the first cue (the first cue is after the lead-in).
+window.__init = (cues) => {
+  const COPY = { en: { t: 'A question arrives', q: 'Can I book on Thursday?', a: 'Yes, 10:00 is free.' },
+                 es: { t: 'Llega una pregunta', q: '¿Puedo reservar el jueves?', a: 'Sí, a las 10:00 hay sitio.' } }[K.lang] || {};
+  document.getElementById('title').textContent = COPY.t;
+  document.getElementById('ask').textContent = COPY.q;
+  document.getElementById('ans').textContent = COPY.a;
+  const tl = gsap.timeline({ paused: true });
+  const t0 = K.at(cues, 0), t1 = K.at(cues, Math.min(1, cues.sent.length - 1));
+  // the title is visible from t=0 and settles into place (from() keeps opacity 1 and only moves it)
+  tl.from('#title', { y: -30, scale: 0.96, duration: 0.6, ease: 'power3.out' }, 0);
+  tl.fromTo('#ask', { autoAlpha: 0, x: -120, scale: 0.9 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, t0 + 0.4);
+  K.sfx(t0 + 0.4, 'pop');
+  tl.fromTo('#ans', { autoAlpha: 0, x: 120 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' }, t1);
+  K.sfx(t1, 'whoosh');
+  tl.fromTo('#ok', { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(2.4)' }, t1 + 0.6);
+  K.sfx(t1 + 0.6, 'chime');
+  K.captions(tl, cues); // caption bar #cap: one line spans y 943-1024, two lines reach y 895. Keep content above y 890.
+  K.finish(tl, cues);
+};
+</script></body></html>
