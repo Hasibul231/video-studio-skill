@@ -49,6 +49,20 @@ Just ask Claude Code, in plain words:
 
 The agent starts by asking what it needs, then works through the steps and stops for your yes at the points that cost money or are hard to undo. **[USAGE.md](USAGE.md)** is a plain guide for the person making the video: the questions it asks, the project files it keeps, where you say yes, and how to resume.
 
+## Three tracks (versions), chosen per video
+
+One shared spine (ask-and-save context, story then script, approval gates, voice, mix, checks, honest hand-over) and three ways to make the picture. The original track is unchanged and is the default.
+
+| Track | Use it for | Where |
+|---|---|---|
+| **1. HTML motion** (original) | Kinetic type, infographics, UI mock-ups, masked live-product recordings, promos, shorts, pitches, walkthroughs | `video-studio/SKILL.md` Steps 3 to 8 |
+| **2. Remotion character explainer** | A long (2 to 4 min) 2D vector explainer with a fixed SVG cast, many scenes, a supplied voiceover | `references/remotion-track.md`, working source in `video-studio/tracks/remotion-character-explainer/` |
+| **3. Generated frames** (Google AI Studio + Google Flow) | Hyper-realistic or cinematic shots: key frames from AI Studio, clips from Flow, conformed with ffmpeg | `references/generative-frames.md` |
+
+Also added: `references/voice-first.md` (the user already has a voiceover, or swaps it later: cut scenes at its pauses, scale cues instead of rebuilding the picture), `references/reference-clips.md` (reading example clips as a look brief), Windows and long-session lessons, defaults taken from user feedback, and a wrong-folder guard in `track.js`.
+
+Status of the additions: Track 2 and voice-first come from one real 25-scene Bangla explainer (checked by numbers and stills, never listened to or watched in motion). Track 3 was written from Google's public help pages as summarised by third-party sites and **has not been run**: check Google's current Flow and API terms and limits before relying on any number there. Choosing between tracks: `references/tracks.md`.
+
 ## Who it is for
 
 People who ask a coding agent to make a short video (about 15 seconds to a few minutes) and want it repeatable and checkable: founders, product and marketing people, and developers comfortable running a few terminal commands. It is not a video editor, and it does not edit existing footage.
@@ -77,13 +91,15 @@ video-studio/
     sfx-render.js mix-join.sh add-music.sh   sound effects, mix, join, loudness, music bed
     qc.sh cues-to-srt.js thumbnail.sh contact-sheet.sh      final checks and share files
     live/                 live-product recording: record, overlay, mask, guard, drive, cut-scene, scan-frames
-  references/             video types, story and motion, typography, visual language, energy kit, live recording, narration and audio, pacing, review gates, lessons
+  references/             video types, story and motion, typography, visual language, energy kit, live recording, narration and audio, pacing, review gates, lessons,
+                          tracks, remotion-track, generative-frames (Google AI Studio + Flow), voice-first, reference-clips
+  tracks/remotion-character-explainer/   Track 2 bundle: workflow, SVG character rig, timeline and audio code, voice-analysis scripts
   assets/starter/         scene and feed-scene templates, the small scene kit, the energy kit
 ```
 
 ## Requirements
 
-- macOS is the only platform tested. Linux and Windows are untested.
+- The original tracks were tested on macOS. Track 2 and the voice-first workflow were used on Windows 11 (Node, ffmpeg, Python 3). Linux is untested.
 - Node.js (tested with v25) and npm; `python3` (used by `contact-sheet.sh` and `mix-join.sh`).
 - ffmpeg and ffprobe with the filters `loudnorm`, `amix`, `acrossfade`, `xfade` (tested with Homebrew ffmpeg 9.0.1). `preflight.sh` checks.
 - Google Chrome installed (Playwright drives it with channel `chrome`). Fallback `npx playwright install chromium` with `CHROME_CHANNEL=` is described in the skill but untested.

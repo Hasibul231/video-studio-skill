@@ -24,6 +24,19 @@ const die = (m) => { console.error(m); process.exit(2); };
 const readJson = () => { try { return JSON.parse(fs.readFileSync('project.json', 'utf8')); } catch { return null; } };
 const SYM = { ' ': '[ ]', '~': '[~]', x: '[x]', '!': '[!]' };
 
+// Wrong-folder guard. Commands that write (todo add/start/done/block, decide, resume) create or edit DECISIONS.md, TODO.md and
+// RESUME.md in the current folder. Run from a sub-folder (for example the Remotion code folder) they used to leave a stray
+// second set of files there. Now: if this folder has no project.json but a parent folder does, stop and say where to run it.
+const WRITES = (cmd === 'todo' && ['add', 'start', 'done', 'block'].includes(args[1])) || cmd === 'decide' || cmd === 'resume';
+if (WRITES && !fs.existsSync('project.json')) {
+  const path = require('path');
+  let dir = process.cwd(), found = null;
+  for (let i = 0; i < 6 && !found; i++) { const up = path.dirname(dir); if (up === dir) break; dir = up; if (fs.existsSync(path.join(dir, 'project.json'))) found = dir; }
+  die(found
+    ? `No project.json in ${process.cwd()}, but there is one in ${found}. Run track.js from there (cd "${found}"), so the decisions and tasks stay in one place.`
+    : 'No project.json here or in the parent folders. Run intake.js init first, or cd to the project folder.');
+}
+
 function printTodo(only) {
   const t = D.readTodo(); if (!t.length) return console.log('(no TODO.md yet: run intake.js init)');
   for (const x of t) if (!only || only(x)) console.log(`${SYM[x.state]} ${x.id} ${x.text}`);
