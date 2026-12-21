@@ -1,6 +1,6 @@
 # Track 2: Remotion character explainer
 
-A long (2 to 4 minute) 2D flat-vector explainer where the voiceover is the master timeline and each scene is a React component whose animation is a pure function of the frame. It was built and shipped once (Harmonix: 25 scenes, 2560x1440, 30 fps, a Bangla voiceover, a cast of 7 SVG characters). The working source is bundled at `tracks/remotion-character-explainer/`; its own `SKILL.md` has the full workflow and `references/` has architecture, voice sync, audio and render, and review notes. This page says when to use it and how it plugs into the spine.
+A long (2 to 4 minute) 2D flat-vector explainer where the voiceover is the master timeline and each scene is a React component whose animation is a pure function of the frame. It was built and shipped once (25 scenes, 2560x1440, 30 fps, a Bangla voiceover, a cast of 7 SVG characters). The reusable parts of that project are bundled at `tracks/remotion-character-explainer/` (timing, audio and animation helpers, the character rig, scripts; not the scenes, the UI kit or a `package.json`: see `TRACK.md` there). `TRACK.md` has the workflow and `references/` has architecture, voice sync, audio and render, and review notes. This page says when to use it and how it plugs into the spine.
 
 ## Use it when
 - A character-led pitch or explainer with a fixed cast, devices, dashboards, chat UIs and simple environments.
@@ -16,7 +16,7 @@ Remotion has its own licence. As described on its public page it is free for ind
 ## How it plugs into the spine
 | Spine step | In this track |
 |---|---|
-| Step 0 context | Same. Record `track=remotion` with `track.js decide`. Size is often larger than 1080p (the Harmonix build was 2560x1440): record it with `intake.js set --size=...` or note it in `DECISIONS.md` so `qc.sh` checks the right size |
+| Step 0 context | Same. Record the track with `intake.js set --track=remotion --why=...` (it is stored in `project.json`). Size is often larger than 1080p (the source build was 2560x1440): record it with `intake.js set --size=...` or note it in `DECISIONS.md` so `qc.sh` checks the right size |
 | Story, script | Same. Keep quoted speech in quotation marks so a two-voice pass can split narrator and quotes |
 | Fonts | Same choice flow; load them with `@remotion/google-fonts` or local files |
 | Picture | Remotion scenes (`SceneNN.tsx`) instead of `motion/sNN.html`. No `lint-scene.sh` or `audit.js`; use the stills review and `tsc` below |
@@ -32,10 +32,10 @@ Remotion has its own licence. As described on its public page it is free for ind
 
 ## Workflow in short
 1. Project: `npx create-video` (Remotion 4), add `@remotion/google-fonts`, `@remotion/media`, `qrcode`. Copy the bundle's `assets/core/*` and `assets/rig/*` into `src/`.
-2. Voice analysis: `scripts/analyze-voice.py`, then the scene table.
+2. Voice analysis: `$SKILL/scripts/analyze-voice.py`, then the scene table.
 3. Characters and the UI kit first. Render a cast test frame and fix proportions before any scene.
 4. Scenes, one component each, every action tied to a spoken phrase by a cue.
-5. Review loop: `scripts/stills.mjs <outDir> <scale> <frames,...>` renders many stills in one bundle; stitch with ffmpeg `xstack`; look for overlaps, clipping, small text, off-proportion characters, empty areas, safe-margin violations (7 percent in the Harmonix brief).
+5. Review loop: `scripts/stills.mjs <outDir> <scale> <frames,...>` renders many stills in one bundle; stitch with ffmpeg `xstack`; look for overlaps, clipping, small text, off-proportion characters, empty areas, safe-margin violations (7 percent in the source brief).
 6. Audio, render, level, mux. Measure the raw render, trim gain, then limit. Verify the final file by numbers.
 7. Hand-over: say what was checked by number, by stills, and what nobody watched or listened to.
 

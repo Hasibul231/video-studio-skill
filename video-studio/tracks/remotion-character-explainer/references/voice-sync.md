@@ -3,7 +3,7 @@
 Tools needed: ffmpeg/ffprobe, whisper.cpp (`main` / `main.exe`) with a `ggml-small.bin` model (about 470 MB; ask before downloading), Python 3.
 
 ## Steps
-1. `python scripts/analyze-voice.py voice.mp3 --whisper-dir path/to/whisper.cpp`
+1. `python "$SKILL/scripts/analyze-voice.py" voice.mp3 --whisper-dir path/to/whisper.cpp` (the folder with the `whisper-cli` binary and the model; older builds call it `main`)
    - `silencedetect` (default −35 dB, ≥0.18 s) gives the pauses.
    - The file is cut in the middle of every pause; each piece is transcribed alone.
    - Output: `start-end  text` per piece, plus `*.pieces.json`.

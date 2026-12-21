@@ -20,7 +20,7 @@ export const SCENE_DEFS: SceneDef[] = [
   {id: 's05', title: 'Operations challenges', start: 33.43},
   {id: 's06', title: 'Customer care challenges', start: 41.35},
   {id: 's07', title: "The CEO's idea", start: 51.22},
-  {id: 's08', title: 'Meet Harmonix', start: 61.32},
+  {id: 's08', title: 'Meet the product', start: 61.32},
   {id: 's09', title: 'System integration', start: 66.13},
   {id: 's10', title: 'Employee purchase request', start: 75.05},
   {id: 's11', title: 'ERP response', start: 81.53},

@@ -21,6 +21,8 @@
 //   --voiceover   voice | silent   (default voice; silent means captions carry the video)
 //   --voices      1 | 2 | 3        (default from the type; two is preferred, three only for a real third role)
 //   --connection  plugin | key | stand-in | none   (how a paid voice is reached; decided with the user)
+//   --track       html | remotion | generated | mixed   (how the picture is made; default html, the original track. See references/tracks.md)
+//   --voice-source generate | supplied   (supplied = the user already has a recording: use import-voice.js, no paid voice; default generate)
 //   --music       none | supplied  (supplied = the user provides a licensed track)
 //   --never       what must never appear (prices, customer data, real brand names, secrets...)
 //   --illustrated what is simulated and must be labelled
@@ -64,6 +66,10 @@ function derive(p) {
   const plat = profiles.platforms[p.platform], typ = profiles.types[p.type];
   if (!plat) die(`unknown platform "${p.platform}". Choose one of: ${Object.keys(profiles.platforms).join(', ')}`);
   if (!typ) die(`unknown type "${p.type}". Choose one of: ${Object.keys(profiles.types).join(', ')}`);
+  if (p.track === undefined || p.track === '') p.track = 'html';
+  if (!['html', 'remotion', 'generated', 'mixed'].includes(p.track)) die(`--track must be html, remotion, generated or mixed (see references/tracks.md), got "${p.track}"`);
+  if (p.voice_source === undefined || p.voice_source === '') p.voice_source = 'generate';
+  if (!['generate', 'supplied'].includes(p.voice_source)) die(`--voice-source must be generate or supplied, got "${p.voice_source}"`);
   const eff = Object.assign({}, typ, plat.short_form ? profiles.short_form_overrides : {});
   const [lo, hi] = plat.length_s;
   const length = Number(p.length_s) || Math.round((lo + hi) / 2);
@@ -83,6 +89,8 @@ function rules(p) {
   const r = [];
   r.push(`View: ${p.view}. ${p.view === 'mobile' ? 'Made for a phone: big type, few words, close framing; a recording of a product uses a phone-sized viewport (about 390x844) inside the vertical frame.' : 'Made for a screen: a recording uses a 1920x1080 desktop viewport.'}`);
   r.push(`Frame ${p.size} at ${p.fps} fps for ${p.platform_label}. Every scene is laid out for this size (use K.w and K.h in scenes); live recordings stay 1920x1080 and sit inside a motion frame when the size differs.`);
+  if (p.track !== 'html') r.push(`Track "${p.track}": read references/tracks.md first. Whatever the track, hand the spine a silent scene clip out/motion/sNN-<lang>.mp4 and a cue sheet (generated clips: scripts/ingest-clip.sh). lint-scene.sh and audit.js apply to HTML scenes only.`);
+  if (p.voice_source === 'supplied') r.push('The user supplies the voiceover: it is the master timeline. Find the pauses with analyze-voice.py, cut scenes with import-voice.js (references/voice-first.md). Do not generate or pay for a voice; replacing it is a new question for the user.');
   r.push(`Target length ${p.length_s} s (this platform's usual range is ${p.length_range_s[0]} to ${p.length_range_s[1]} s). About ${p.word_budget} spoken words, an estimate.`);
   r.push(`Pace style "${p.pace}": lead-in ${p.lead} s, tail ${p.tail} s, crossfade ${p.xf} s. Run pace-check.js with this style.`);
   r.push(`Energy "${p.energy}": a visible change at least every ${p.change_every_s} s and nothing perfectly still for more than ${p.max_still_s} s (motion-density.js checks it).`);
@@ -111,6 +119,8 @@ ${l('Type', `${p.type_label} (${p.type})`)}
 ${l('View', p.view === 'mobile' ? 'mobile (vertical, watched on a phone)' : 'desktop (landscape, watched on a screen)')}
 ${l('Languages', p.languages)}
 ${l('Voice', p.voiceover === 'silent' ? 'silent, captions only' : `voiceover, ${p.voices} voice(s), connection: ${p.connection || 'not chosen yet'}`)}
+${l('Track (how the picture is made)', ({ html: 'html: HTML/GSAP motion and live recordings (the original track)', remotion: 'remotion: character explainer in Remotion (references/remotion-track.md)', generated: 'generated: AI-generated key frames and clips (references/generative-frames.md)', mixed: 'mixed: more than one track, scene by scene (references/tracks.md)' })[p.track])}
+${l('Voice source', p.voice_source === 'supplied' ? 'the user supplies the recording: cut it with import-voice.js (references/voice-first.md); no paid voice is generated' : 'generated after the script and picture are approved (Step 6)')}
 ${l('Music', p.music === 'supplied' ? 'user-supplied licensed track' : 'none')}
 ${l('Must never appear', p.never)}
 ${l('Real vs illustrated', p.illustrated)}
@@ -207,7 +217,7 @@ if (cmd === 'init') {
   const given = {
     topic: opt.topic, audience: opt.audience, goal: opt.goal, platform: opt.platform, type: opt.type, length_s: opt.length,
     languages: opt.languages, voiceover: opt.voiceover, voices: opt.voices, connection: opt.connection, music: opt.music,
-    never: opt.never, illustrated: opt.illustrated, brand: opt.brand, claims: opt.claims, size_override: opt.size, view: opt.view,
+    track: opt.track, voice_source: opt['voice-source'] || opt.voice_source, never: opt.never, illustrated: opt.illustrated, brand: opt.brand, claims: opt.claims, size_override: opt.size, view: opt.view,
   };
   for (const k of Object.keys(given)) if (given[k] === undefined) delete given[k];
   if (prev.platform && prev.platform !== opt.platform && !given.length_s) delete prev.length_s;

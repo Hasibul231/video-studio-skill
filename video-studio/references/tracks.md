@@ -1,6 +1,6 @@
 # Pick a track (versions of this skill)
 
-The skill has one shared spine and three ways to make the picture. The spine never changes; the track is chosen per video, from the user's requirement. Ask in Step 0 (one extra question) and record the answer with `track.js decide`.
+The skill has one shared spine and three ways to make the picture. The spine never changes; the track is chosen per video, from the user's requirement. Ask in Step 0 (one extra question) and save the answer with `intake.js init ... --track=...` (or `intake.js set --track=... --why=...`).
 
 **Shared spine, every track:** Step 0 context questions and project files (`BRIEF.md`, `DECISIONS.md`, `TODO.md`, `FACTS.md`), story then script, the approval gates before any paid voice, narration-led timing, the mix and loudness target, `qc.sh`, and the honest hand-over. Hard rules apply to all tracks.
 

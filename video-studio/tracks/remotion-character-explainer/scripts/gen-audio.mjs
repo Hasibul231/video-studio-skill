@@ -1,7 +1,11 @@
 // Original synthesised music + SFX (no third-party material -> no licence issues).
-// usage: node tools/gen-audio.mjs   -> public/audio/music.wav, public/audio/sfx/*.wav
+// usage (from the project folder): node tools/gen-audio.mjs   -> public/audio/music.{wav,mp3}, public/audio/sfx/*.{wav,mp3}
+//   The length and the lift points come from src/config/timeline.ts (VOICE_SECONDS and SCENE_DEFS), so a new voice only needs the
+//   timeline updated. Override with env: VOICE_SECONDS, REVEAL_AT (music lifts for the brand reveal), FINALE_AT, FINAL_CHORD_AT, FADE_AT.
+//   mp3 copies are made with ffmpeg when it is on PATH (the Remotion AudioTrack plays the .mp3 files).
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 
 const SR = 44100;
 const OUT = path.resolve('public/audio');
@@ -153,7 +157,25 @@ const sfx = {};
 for (const [name, buf] of Object.entries(sfx)) writeWav(path.join(OUT, 'sfx', `${name}.wav`), normalize(buf, 0.75));
 
 /* -------------------------------- MUSIC -------------------------------- */
-const DUR = 207.386;
+const readTimeline = () => {
+  try {
+    const tl = fs.readFileSync(path.resolve('src/config/timeline.ts'), 'utf8');
+    const m = /VOICE_SECONDS\s*=\s*([\d.]+)/.exec(tl);
+    const starts = [...tl.matchAll(/start:\s*([\d.]+)\s*\}/g)].map((x) => Number(x[1]));
+    return {dur: m ? Number(m[1]) : undefined, starts};
+  } catch {
+    return {dur: undefined, starts: []};
+  }
+};
+const TL = readTimeline();
+const DUR = Number(process.env.VOICE_SECONDS) || TL.dur || 207.386;
+if (!process.env.VOICE_SECONDS && !TL.dur) console.warn('warning: no src/config/timeline.ts found, using the example length 207.386 s. Set VOICE_SECONDS.');
+const nS = TL.starts.length;
+// lift points: the brand reveal (scene 8 in the example), the start of the closing scenes, the last scene, and the fade-out
+const REVEAL_AT = Number(process.env.REVEAL_AT) || (nS > 8 ? TL.starts[7] : 61.3);
+const FINALE_AT = Number(process.env.FINALE_AT) || (nS > 2 ? TL.starts[nS - 2] : DUR - 12);
+const FINAL_CHORD_AT = Number(process.env.FINAL_CHORD_AT) || (nS > 1 ? TL.starts[nS - 1] : DUR - 6);
+const FADE_AT = Number(process.env.FADE_AT) || Math.max(FINAL_CHORD_AT, DUR - 3.4);
 const N = Math.ceil((DUR + 1) * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -173,9 +195,9 @@ const CH = [
 const section = (t) => {
   // soft ambient bed: no drums, no noise; a little more warmth at the brand reveal and the finale
   if (t < 6) return {pad: 0.8, arp: 0.0, drum: 0, bass: 0.2};
-  if (t < 61.3) return {pad: 1.0, arp: 0.12, drum: 0, bass: 0.25};
-  if (t < 78) return {pad: 1.15, arp: 0.35, drum: 0, bass: 0.4};
-  if (t < 195) return {pad: 1.0, arp: 0.22, drum: 0, bass: 0.3};
+  if (t < REVEAL_AT) return {pad: 1.0, arp: 0.12, drum: 0, bass: 0.25};
+  if (t < REVEAL_AT + 16.7) return {pad: 1.15, arp: 0.35, drum: 0, bass: 0.4};
+  if (t < FINALE_AT) return {pad: 1.0, arp: 0.22, drum: 0, bass: 0.3};
   return {pad: 1.1, arp: 0.18, drum: 0.0, bass: 0.25};
 };
 const addTo = (buf, t0, dur, fn) => {
@@ -187,7 +209,7 @@ const barCount = Math.ceil(DUR / bar);
 for (let b = 0; b < barCount; b++) {
   const t0 = b * bar;
   const sec = section(t0);
-  const final = t0 >= 201;
+  const final = t0 >= FINAL_CHORD_AT;
   const chord = final ? {root: 48, notes: [60, 64, 67, 72]} : CH[b % 4];
   const padAmp = 0.03 * sec.pad;
   chord.notes.forEach((m, k) => {
@@ -248,7 +270,7 @@ for (let i = 0; i < N; i++) {
   const t = i / SR;
   let g = 1;
   if (t < 1.5) g *= t / 1.5; // fade in
-  if (t > 204.0) g *= Math.max(0, 1 - (t - 204.0) / (DUR - 204.0 + 0.8)) ** 1.5;
+  if (t > FADE_AT) g *= Math.max(0, 1 - (t - FADE_AT) / (DUR - FADE_AT + 0.8)) ** 1.5;
   L[i] *= g;
   R[i] *= g;
 }
@@ -256,4 +278,10 @@ for (const ch of [L, R]) { let y = 0, z = 0; for (let i = 0; i < N; i++) { y += 
 normalize(L, 0.85);
 normalize(R, 0.85);
 writeWav(path.join(OUT, 'music.wav'), L.subarray(0, Math.ceil(DUR * SR)), R.subarray(0, Math.ceil(DUR * SR)));
-console.log('audio generated');
+console.log(`audio generated: ${DUR.toFixed(2)} s, reveal at ${REVEAL_AT} s, finale at ${FINALE_AT} s, final chord at ${FINAL_CHORD_AT} s`);
+// the Remotion AudioTrack plays mp3: convert when ffmpeg is available
+if (spawnSync('ffmpeg', ['-version']).status === 0) {
+  const files = [path.join(OUT, 'music.wav'), ...fs.readdirSync(path.join(OUT, 'sfx')).filter((f) => f.endsWith('.wav')).map((f) => path.join(OUT, 'sfx', f))];
+  for (const f of files) spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-c:a', 'libmp3lame', '-b:a', '192k', f.replace(/\.wav$/, '.mp3')]);
+  console.log(`converted ${files.length} files to mp3`);
+} else console.warn('ffmpeg not found: convert the .wav files to .mp3 yourself (libmp3lame) before rendering');

@@ -6,6 +6,10 @@ A plain guide for the person making the video. You do not need to know how the t
 
 A finished video (or one per language) made by an AI coding agent: a script, a voice, animated or recorded scenes, sound effects, captions and a checked final file, sized for the platform you chose. Along the way the agent keeps a small set of files that record what you decided, so a long job does not wander.
 
+## Three ways to make the picture (tracks)
+
+The agent asks which look you want and saves the answer. **Track 1** (default) is motion graphics and recordings of the real product. **Track 2** is a long cartoon-style explainer with a recurring cast, built in Remotion. **Track 3** is realistic or cinematic footage generated in Google AI Studio and Flow, which you operate with your own sign-in. If you already have a voiceover, say so: the picture is then cut to your recording and no paid voice is generated. Details for the agent are in `video-studio/references/tracks.md` and `voice-first.md`.
+
 ## Before you start
 
 You need:

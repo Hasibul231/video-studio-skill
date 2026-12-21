@@ -44,11 +44,11 @@ Write `style.md` once and paste it into every prompt: look (lens, light, time of
 - Keep Flow's generated audio off the final track by default (see "Audio"). Name each file `<shot>-v<N>.mp4` and record which one was chosen.
 
 ### 5. Ingest as a scene clip
-Every track hands the spine the same thing: `out/motion/sNN-<lang>.mp4` (silent, project size and fps) plus `sNN-<lang>.cues.json`. For a generated clip:
+Every track hands the spine the same thing: `out/motion/sNN-<lang>.mp4` (silent, project size and fps, an exact number of frames) plus `sNN-<lang>.cues.json`. For a generated clip:
 ```bash
-# conform: scale/crop to project size, fixed fps, H.264, no audio, exact length
-ffmpeg -i generation/clips/s07-a-v2.mp4 -an -vf "scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=30,format=yuv420p" -t <seconds> -c:v libx264 -crf 14 out/motion/s07-en.mp4
+LANG_CODE=en bash "$SKILL/scripts/ingest-clip.sh" generation/clips/s07-a-v2.mp4 s07 [seconds]
 ```
+Size and fps come from `project.json`; the length comes from `[seconds]`, else from `narration/cues/<lang>/s07.json`, else the clip's own length. `FIT=crop` (default) fills the frame, `FIT=pad` keeps the whole picture. A clip that is too short is slowed by at most 15 percent (`MAX_SLOW`) and then held on its last frame, with a warning when the hold is longer than `MAX_STILL`; a clip that is too long is cut. Audio is dropped.
 - Generated clips are usually shorter than the sentence. Join two shots with a 0.3 to 0.5 s cross-dissolve, or slow the clip by no more than 15 percent. Do not freeze on a still for more than `MAX_STILL`.
 - Source resolution is often below the project size. Upscaling by 1.5x or more looks soft; either set the project to the delivered resolution, or keep generated shots as short inserts between sharp motion-graphics scenes.
 - Write the cue sheet from the voice (or `cut-scene.js`-style: a plain `{"total": seconds}` is enough for a silent scene with captions drawn elsewhere).

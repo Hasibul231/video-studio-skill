@@ -15,7 +15,8 @@ expect() { local name=$1 want=$2; shift 2; "$@" >/dev/null 2>&1; local got=$?; [
 # 1. scripts parse
 for f in "$S"/*.js "$S"/lib/*.js "$S"/live/*.js; do [ -f "$f" ] && { node --check "$f" 2>/dev/null || bad "syntax $f"; }; done; ok "node scripts parse"
 for f in "$S"/*.sh; do bash -n "$f" 2>/dev/null || bad "syntax $f"; done; ok "shell scripts parse"
-python3 -m py_compile "$S"/*.py 2>/dev/null && ok "python scripts parse" || bad "python scripts parse"
+python3 -c "import ast,sys; [ast.parse(open(f, encoding='utf8').read(), f) for f in sys.argv[1:]]" "$S"/*.py "$K"/tracks/*/scripts/*.py 2>/dev/null && ok "python scripts parse" || bad "python scripts parse"
+for f in "$K"/tracks/*/scripts/*.mjs; do [ -f "$f" ] && { node --check "$f" 2>/dev/null || bad "syntax $f"; }; done; ok "track .mjs scripts parse"
 
 # 2. intake: refuses without the basics, saves context, survives a re-run, changes are logged
 expect "intake refuses a missing platform" 2 node "$S/intake.js" init --topic=x --type=promo --view=mobile
@@ -80,6 +81,38 @@ if command -v ffmpeg >/dev/null; then
   ffmpeg -loglevel error -y -f lavfi -i "testsrc2=size=160x90:rate=30:duration=2" -f lavfi -i "color=c=0x224466:size=160x90:rate=30:duration=4" -filter_complex "[0][1]concat=n=2:v=1:a=0" fr.mp4
   expect "motion-density flags a 4 s freeze" 1 node "$S/motion-density.js" fr.mp4 --max-still=1.5
 fi
+
+# 6b. skill hygiene: the description must fit the 1024-character limit and parse as YAML; no CRLF line endings anywhere
+python3 - "$K/SKILL.md" <<'PY' && ok "SKILL.md description is at most 1024 characters and has no ': ' (valid plain YAML)" || bad "SKILL.md description length or YAML"
+import re, sys
+t = open(sys.argv[1], encoding='utf8').read()
+m = re.search(r'^description: (.*)$', t, re.M)
+sys.exit(0 if m and len(m.group(1)) <= 1024 and ': ' not in m.group(1) and ' #' not in m.group(1) else 1)
+PY
+grep -rIlq $'\r' "$K" --exclude=.DS_Store 2>/dev/null && bad "CRLF line endings found in the skill folder (run build-skill.sh to see which)" || ok "no CRLF line endings"
+
+# 6c. tracks and voice-first (no network, no Chrome, no paid service)
+expect "intake refuses an unknown track" 2 node "$S/intake.js" set --track=bogus
+expect "intake accepts a track and a voice source" 0 node "$S/intake.js" set --track=remotion --voice-source=supplied --why=selftest
+[ "$(node "$S/lib/project.js" get track)" = "remotion" ] && ok "track is stored in project.json" || bad "track stored"
+mkdir -p subdir
+expect "track.js refuses to write from a sub-folder of a project" 2 bash -c "cd subdir && node '$S/track.js' decide --text=x --why=y"
+[ ! -f subdir/DECISIONS.md ] && ok "no stray DECISIONS.md was created in the sub-folder" || bad "stray DECISIONS.md"
+if command -v ffmpeg >/dev/null; then
+  ffmpeg -loglevel error -y -f lavfi -i "sine=f=300:d=1.2" -f lavfi -i "anullsrc=r=48000:cl=mono:d=0.6" -f lavfi -i "sine=f=400:d=1.2" -f lavfi -i "anullsrc=r=48000:cl=mono:d=0.6" -f lavfi -i "sine=f=500:d=1.2" -filter_complex "[0][1][2][3][4]concat=n=5:v=0:a=1[a]" -map "[a]" -ar 48000 -ac 1 voice.wav
+  expect "analyze-voice finds the pauses (no transcription)" 0 python3 "$S/analyze-voice.py" voice.wav --no-transcribe
+  python3 -c "import json,sys; d=json.load(open('voice.pieces.json')); sys.exit(0 if len(d['pauses'])==2 and d['cuts'][1:3]==[1.5,3.3] else 1)" && ok "two pauses, cut in the middle of each" || bad "pause positions"
+  echo '[{"en":"First scene. Two sentences."},{"en":"Second scene, one sentence."}]' > vscenes.json
+  expect "import-voice cuts a recording into scenes" 0 node "$S/import-voice.js" voice.wav --starts=0,3.3 --script=vscenes.json --lang=en
+  python3 -c "import json,sys; c=json.load(open('narration/cues/en/s01.json')); sys.exit(0 if abs(c['total']-3.3)<0.01 and len(c['sent'])==2 and c['sent'][0]['est'] else 1)" && ok "cue sheet: total = slice length, two estimated sentences" || bad "import-voice cue sheet"
+  [ "$(ffprobe -v error -show_entries stream=sample_rate -of csv=p=0 narration/final/en/s02.wav)" = "48000" ] && ok "scene voice is a 48 kHz wav that mix-join.sh accepts" || bad "scene wav"
+  expect "import-voice refuses starts past the end" 2 node "$S/import-voice.js" voice.wav --starts=0,99
+  ffmpeg -loglevel error -y -f lavfi -i "testsrc2=size=320x180:rate=24:duration=3" clip.mp4
+  SIZE=320x180 FPS=30 bash "$S/ingest-clip.sh" clip.mp4 s09 4.0 >/dev/null 2>&1
+  [ "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 out/motion/s09-en.mp4)" = "120" ] && [ -z "$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 out/motion/s09-en.mp4)" ] && ok "ingest-clip: exactly 120 frames at 30 fps, silent" || bad "ingest-clip output"
+fi
+mkdir -p gv/src/config && cp "$K"/tracks/remotion-character-explainer/assets/core/timeline.ts gv/src/config/ && python3 -c "import json; json.dump([['x.']]*25, open('gv/script_vo.json','w'))"
+expect "gen-voice.py refuses to upload text without --yes-send-text" 2 python3 "$K"/tracks/remotion-character-explainer/scripts/gen-voice.py --project gv
 
 # 7. not covered here: rendering and auditing a scene needs a project with Playwright, GSAP and the starter libs.
 #    Check it by hand after changing capture.js, audit.js, kit-min.js or energy.js: run setup.sh in a scratch project, copy

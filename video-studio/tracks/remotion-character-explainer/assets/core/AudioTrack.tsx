@@ -1,10 +1,9 @@
 import React from 'react';
-import {Sequence, staticFile} from 'remotion';
+import {Sequence, interpolate, staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
-import {CUES, VOICE_SECONDS, sceneById} from '../config/timeline';
+import {CUES, SCENES, VOICE_SECONDS, sceneById} from '../config/timeline';
 import {SFX} from '../config/sfx';
 import {FPS} from '../theme';
-import {interpolate} from 'remotion';
 
 /** Global sound-effect level (transition whooshes get an extra cut). */
 const SFX_GAIN = 0.36;
@@ -17,13 +16,27 @@ const resolve = (at: number | string, offset = 0) => {
   return sceneById(at.slice(0, 3)).start + offset; // fallback to scene start
 };
 
-/** Music level (0..1) at absolute second t: quiet under narration, lifts for the brand reveal and the finale. */
+/** Strictly increasing input range for interpolate(): it throws on equal or decreasing values (a shorter voice used to cause that). */
+const strict = (xs: number[]) => xs.reduce<number[]>((acc, x) => [...acc, acc.length ? Math.max(x, acc[acc.length - 1] + 0.01) : x], []);
+const startOf = (index: number, fallback: number) => SCENES[index]?.start ?? fallback;
+
+/**
+ * Music level (0..1) at absolute second t: quiet under narration, lifts for the brand reveal and the finale.
+ * Every breakpoint follows SCENE_DEFS / VOICE_SECONDS, so a new voice or a re-cut timeline needs no edit here.
+ * Edit the scene indices (0-based) to move the lifts: REVEAL = the scene where the product appears, FINALE = the scene
+ * where the closing starts, LAST = the final card.
+ */
+const REVEAL = 7, FINALE = SCENES.length - 2, LAST = SCENES.length - 1;
 export const musicLevel = (t: number) => {
   const base = 0.16;
-  const reveal = interpolate(t, [58, 61.3, 71, 80], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const finale = interpolate(t, [195, 201, 205, VOICE_SECONDS], [0, 1, 1, 0.4], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const r = startOf(REVEAL, VOICE_SECONDS * 0.3);
+  const f = startOf(FINALE, VOICE_SECONDS * 0.94);
+  const l = startOf(LAST, VOICE_SECONDS * 0.97);
+  const reveal = interpolate(t, strict([r - 3.3, r, r + 9.7, r + 18.7]), [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const finale = interpolate(t, strict([f, l, l + 4, VOICE_SECONDS]), [0, 1, 1, 0.4], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   // the opening line is voice only; the music slowly comes in after the first scene
-  const fadeIn = interpolate(t, [5.2, 10], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const s2 = startOf(1, 5.2);
+  const fadeIn = interpolate(t, strict([s2, s2 + 4.8]), [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const lift = Math.max(reveal * 0.08, finale * 0.06);
   return (base + lift) * fadeIn;
 };

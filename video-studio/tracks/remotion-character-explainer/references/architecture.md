@@ -2,8 +2,8 @@
 
 ```
 src/
-  index.ts, Root.tsx          registers HarmonixVideo (TOTAL_FRAMES) and a CastTest composition
-  HarmonixVideo.tsx           <Sequence> per scene from SCENES[], plus <AudioTrack/>
+  index.ts, Root.tsx          registers MainVideo (TOTAL_FRAMES) and a CastTest composition
+  MainVideo.tsx           <Sequence> per scene from SCENES[], plus <AudioTrack/>
   theme.ts                    palette, W/H/FPS, safe margins, fonts (Google Fonts via @remotion/google-fonts)
   config/timeline.ts          SCENE_DEFS (id, title, start s), SCENES (startF/endF/durF), CUES, cf(), sceneScale()
   config/sfx.ts               SFX events, placed relative to scene starts
@@ -13,7 +13,7 @@ src/
   ui/                         kit (cards, chips, OnScreenText, StageBox, Camera), devices, icons, QR/end card
   env/                        environments (rooms, exteriors) shared by several scenes
   scenes/SceneNN.tsx          one per scene; dept/ for a multi-panel block shared by scenes 3–6
-tools/                        stills.mjs, gen-audio.mjs, gen-voice.py
+tools/                        stills.mjs, gen-audio.mjs, gen-voice.py (copied from this bundle's scripts/)
 ```
 
 ## Timeline contract

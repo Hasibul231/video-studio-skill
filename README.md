@@ -90,6 +90,8 @@ video-studio/
     lint-scene.sh audit.js pace-check.js motion-density.js   pre-render and timing checks
     sfx-render.js mix-join.sh add-music.sh   sound effects, mix, join, loudness, music bed
     qc.sh cues-to-srt.js thumbnail.sh contact-sheet.sh      final checks and share files
+    analyze-voice.py import-voice.js   voice-first: find the pauses in a supplied voiceover, cut it into per-scene voice files and cue sheets
+    ingest-clip.sh        conform any clip (generated, stock, a Remotion export) into a silent scene clip at the project size and fps
     live/                 live-product recording: record, overlay, mask, guard, drive, cut-scene, scan-frames
   references/             video types, story and motion, typography, visual language, energy kit, live recording, narration and audio, pacing, review gates, lessons,
                           tracks, remotion-track, generative-frames (Google AI Studio + Flow), voice-first, reference-clips
@@ -103,6 +105,7 @@ video-studio/
 - Node.js (tested with v25) and npm; `python3` (used by `contact-sheet.sh` and `mix-join.sh`).
 - ffmpeg and ffprobe with the filters `loudnorm`, `amix`, `acrossfade`, `xfade` (tested with Homebrew ffmpeg 9.0.1). `preflight.sh` checks.
 - Google Chrome installed (Playwright drives it with channel `chrome`). Fallback `npx playwright install chromium` with `CHROME_CHANNEL=` is described in the skill but untested.
+- Optional, per track: Track 2 needs Remotion 4 in the user's own project (its licence has a company-size condition, see THIRD_PARTY.md). `analyze-voice.py` transcription needs a whisper.cpp build (`whisper-cli`) and a model; pauses alone need only ffmpeg. `gen-voice.py` needs `pip install edge-tts numpy` and sends text to an online service, only after the user says yes. Track 3 needs the user's own Google sign-in and plan.
 - Optional: an ElevenLabs API key for a real voice, kept in a git-ignored `.env`, never pasted in chat. Without it, macOS `say` is a draft stand-in for timing and layout only, not a release voice.
 - `setup.sh` installs `playwright`, `gsap` and `tone` from npm into your project (see THIRD_PARTY.md for their licences, including GSAP's own terms).
 

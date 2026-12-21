@@ -17,8 +17,10 @@ export const prog = (f: number, start: number, dur: number, e: (t: number) => nu
   });
 
 /** 1 between in..out (with soft fades), else 0. */
-export const window = (f: number, inF: number, outF: number, fade = 8) =>
+export const windowed = (f: number, inF: number, outF: number, fade = 8) =>
   prog(f, inF, fade, easeInOut) * (1 - prog(f, outF, fade, easeInOut));
+/** Same helper under its original name; `window` shadows the browser global inside any file that imports it, so prefer `windowed` in new code. */
+export const window = windowed;
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
