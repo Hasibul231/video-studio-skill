@@ -34,6 +34,29 @@ Each item cost real time. Read before building.
 - Tick on the wrong cell in a calendar scene: check the picked cell in a still at the moment the pill lands.
 - A promo that opens on an empty background for the first second: start the first beat at t=0, not at the first cue.
 
+## Windows, files and long sessions (from a 25-scene Remotion build)
+- A file open in the user's player is locked: overwriting it fails with "Permission denied". Write a new name (`-v2`, `-v3`) and say which is current. Do not delete the temp audio until the mux is verified.
+- Run `track.js` only from the folder that holds `project.json`. Run from a sub-folder it used to create a stray second `DECISIONS.md`; it now refuses and names the right folder.
+- Audio-only change (new voice, music, loudness)? Render the audio alone and mux with `ffmpeg -c:v copy`; the frames do not need re-rendering.
+- Loudness order: measure the raw mix, trim gain, then limit. A raw render peaked above 0 dBFS until a trim and `alimiter` were applied.
+- A push may open a browser for Git Credential Manager and wait. The user authorises in their own browser. Kill only the stale git processes you started, then retry.
+- "I cannot hear the voice" is usually the player or Studio, not the file. Prove the file by numbers (mean level, correlation with the voice track) before changing anything, and say you cannot listen.
+- Bash on Windows: `/tmp` is not `C:/tmp`. Use relative or drive paths inside scripts.
+
+## Voice supplied by the user, or swapped later
+- The recording is the master timeline; cut scenes at pauses, not at whisper's own timestamps (they drift over a long file). Details: `voice-first.md`.
+- Store cues as offsets from the scene start and scale them when the voice length changes. Mid-scene accuracy after a swap is about half a second; say so.
+- A change of voice from two voices to one is a user decision: ask and log it, do not drop a voice silently.
+- When the user says the opening sounds hopeless or flat, that is the recording's performance. Say so; remove only the effects you added yourself.
+
+## Feedback this kind of user gives, so default to it
+These came up in every pass of a corporate explainer. Start from them instead of waiting to be told:
+- Transition whooshes and other effects: keep them far under the voice. They were lowered twice; start low (about 0.3 of the voice-relative gain used for UI sounds).
+- Music: soft, no drums, no noise riser, ducked under the voice, fading in after the first sentence rather than with it.
+- Text on screen: word-by-word reveals with a little blur and overshoot read as lively; static fade-ups read as dull.
+- Remove on-screen text that repeats what the voice just said or that was not in the script (time stamps, slogans the agent added). Anything the agent adds beyond the script is disclosed.
+- Hand-over: say plainly that nobody watched the video in motion or listened to it, and what was verified by number or still.
+
 ## Live-product recordings
 - A locator that matches two regions clicked or highlighted the wrong one. Use exact names.
 - Captions covered low targets and spotlights drifted during smooth scrolling; check stills at every click, about 0.5 s after the move (the spotlight slides for 0.35 s).

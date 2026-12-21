@@ -31,6 +31,14 @@ Also check by hand:
 - Labels: illustrative content is labelled unless the user removed the label.
 - Bilingual: each language rendered separately; captions in that language; no leftover text from the other.
 
+## Gates for the other tracks
+- **Track 2 (Remotion):** `npx tsc --noEmit` clean (the project uses `noUnusedLocals`); `stills.mjs` of every scene plus the scene boundaries; look for overlaps, clipping, small text, off-proportion characters, empty areas and the safe margin; decode the QR from a rendered frame; then `qc.sh` with the project size set. `lint-scene.sh` and `audit.js` are for HTML scenes only.
+- **Track 3 (generated frames):** mute stills at the first, middle and last frame of each clip; no visible text, logos or real-person likeness; hands and faces checked by the user watching at half speed (the agent cannot judge it from stills); the AI-generated label present if the brief says so; each outside upload, download and credit spend logged and approved. Details: `generative-frames.md`.
+- **Voice-first projects:** the frame at each scene start plus 2 s shows the idea of the sentence spoken there; scene starts match the pauses in the recording; total length equals the recording length within a frame.
+
+## Defaults from user feedback (check before showing anyone)
+Effects far under the voice (transition sounds especially); music soft, drum-free and faded in after the first sentence; on-screen text revealed word by word, not just faded; no on-screen text that the script did not contain, and no repeat of what the voice says in the same breath; anything the agent added beyond the script disclosed in the hand-off.
+
 ## Tell the truth in the hand-off
 Every time you send a clip, say what was checked (which gates, by stills or by numbers) and what was not (not watched in real time; stand-in voice; native-speaker review pending; unverified claims). A still shows layout, not pacing. "Looks fine" is not a result; "lint and audit clear, mute stills at 12 beats clear, qc.sh PASS with -16 LUFS, voice is a stand-in, not watched in real time" is.
 

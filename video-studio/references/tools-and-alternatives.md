@@ -19,7 +19,7 @@ Stay on this pipeline when the video is mostly HTML motion plus some screen reco
 | Option | What it is (as described by the project) | Licence as shown | When to choose it |
 |---|---|---|---|
 | **HyperFrames** (HeyGen) | Renders HTML/CSS/JS with seekable animations to MP4; CLI plus agent skills; a loop of plan, write HTML, wire animations, lint, preview, render; a registry of ready-made blocks | Apache-2.0 | A maintained version of the same idea (HTML as the video) with linting and a studio. Its Node requirement was read as a recent release (about 22); check before relying on it |
-| **Remotion** | React components rendered to video, strong tooling and docs | A custom licence: described as free for individuals and small teams, with a paid tier for companies above a size threshold that was not verified | The team already writes React. The licence is a business decision for the user |
+| **Remotion** (this skill's Track 2: `remotion-track.md`) | React components rendered to video, strong tooling and docs | A custom licence: described as free for individuals and small teams, with a paid tier for companies above a size threshold that was not verified | The team already writes React. The licence is a business decision for the user |
 | **video-shotcraft** | A skill for promo videos with Remotion: capture real pages, shot recipe cards (roughly a hundred or more, count unverified), storyboard, animate, beat-sync, sound design, frame QA. Several repos share similar names; confirm the owner | Apache-2.0 (bundled audio has its own licences) | Fast product promos |
 | **claude-code-video-toolkit** (digitalsamba) | A whole workflow (script, assets, scene review, design, audio, preview, render, publish), QC checks, brand files, templates. The repository now resolves under a different name (agent-video-toolkit was seen), so the name may have changed. It reads as assuming open models on cloud GPUs, which is unverified | MIT | Borrowing process and QC ideas |
 | **Manim** | Programmatic maths and diagram animation (more than one fork exists; check which one you install) | MIT | Equations, graphs, a "3Blue1Brown" look |
@@ -27,7 +27,8 @@ Stay on this pipeline when the video is mostly HTML motion plus some screen reco
 | **Three.js / CSS 3D** | 3D inside the same HTML pipeline | Three.js is shown as MIT | Simple 3D (doors, rotating cards, product cube) with deterministic `__seek` |
 | **Lottie / Rive** | Pre-made vector animations | Check each file | Quick micro-animations; free packs have mixed licences |
 | **ffmpeg skills** (community) | Natural-language ffmpeg editing | Various | Quick cuts, trims and concatenation; weaker for motion graphics |
-| AI video generators | Text or image to video | Vendor terms | Mood shots and b-roll. Not for product screens: they invent UI |
+| **Google AI Studio + Google Flow** (Veo) | Key frames from Gemini image models in AI Studio; Flow animates a start (and end) frame or reference images into short clips | Google's terms and plan limits; check current ones | Hyper-realistic or cinematic shots. This skill's Track 3: `generative-frames.md`. Not for product screens: they invent UI |
+| Other AI video generators | Text or image to video | Vendor terms | Mood shots and b-roll. Not for product screens: they invent UI |
 
 ## Ideas worth borrowing from popular skills
 Each one saves a class of mistake; the ones marked "bundled" are already in this skill.

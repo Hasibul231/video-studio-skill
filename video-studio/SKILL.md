@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: End-to-end workflow for making professional videos with a coding agent. Covers pitch, sales, product walkthrough, explainer and promo videos, and YouTube, Shorts, Reels, TikTok, Facebook and LinkedIn videos, in mobile (vertical) or desktop (landscape) view. It starts by asking the topic, platform, type and view, saves the answers as project files, then tunes size, pace, voices and checks to them. Story and script first, narration-led timing (ElevenLabs or any TTS, one or two voices, generated only after the script and picture are approved), HTML/GSAP motion with kinetic type, infographics and chosen fonts (Google Fonts, Fontsource or the user's own), masked live-product recordings with highlights, sound effects, a loudness-checked mix and review gates. Use whenever the user wants a video for a product, pitch, demo, explainer, promo, Short or Reel, motion graphics from HTML, or a screen recording with voiceover and captions, even if they never say "skill". Also use it to plan a video before building it.
+description: End-to-end workflow for making professional videos with a coding agent. Covers pitch, sales, product walkthrough, explainer and promo videos, and YouTube, Shorts, Reels, TikTok, Facebook and LinkedIn videos, in mobile (vertical) or desktop (landscape) view. It starts by asking the topic, platform, type and view, saves the answers as project files, then tunes size, pace, voices and checks to them. Story and script first, narration-led timing (ElevenLabs or any TTS, one or two voices, generated only after the script and picture are approved), HTML/GSAP motion with kinetic type, infographics and chosen fonts (Google Fonts, Fontsource or the user's own), masked live-product recordings with highlights, sound effects, a loudness-checked mix and review gates. Use whenever the user wants a video for a product, pitch, demo, explainer, promo, Short or Reel, motion graphics from HTML, or a screen recording with voiceover and captions, even if they never say "skill". Also use it to plan a video before building it. It has three tracks, chosen per video: the original HTML/GSAP motion track, a Remotion track for long character-led SVG explainers (also when the user supplies the voiceover first), and a generated-frames track that uses Google AI Studio and Google Flow for hyper-realistic or cinematic shots.
 ---
 
 # Video studio
@@ -30,8 +30,27 @@ Three ideas carry the whole approach. When something doesn't fit the steps, go b
 | `references/energy-kit.md` | writing kinetic type, camera moves, counters, bar/ring charts, flows and before/after scenes with `energy.js`, and the feed starter scene |
 | `references/typography.md` | choosing and installing fonts (Google Fonts, Fontsource, the user's own file), pairing headline and caption fonts, sizes for video, Bangla and other scripts, and `fonts.js verify` |
 | `references/pacing-and-flow.md` | before any voice, mix or motion timing: speaking pace, pauses, how scenes start and end, and the steady-workflow rules (also run `scripts/pace-check.js`) |
+| `references/tracks.md` | choosing between the three tracks (HTML motion, Remotion character explainer, generated frames) and mixing them |
+| `references/remotion-track.md` | Track 2: a long character-led SVG explainer in Remotion; the working source is in `tracks/remotion-character-explainer/` |
+| `references/generative-frames.md` | Track 3: realistic or cinematic shots from Google AI Studio (key frames) and Google Flow (clips), budget, rules and ingest |
+| `references/voice-first.md` | the user already has a voiceover, or the voice changes after the picture is built: timing from pauses, scale cues, swap the voice without redoing motion |
+| `references/reference-clips.md` | the user supplies clips as "make it like this": reading them as a look brief, rights and upload rules |
+
+## Tracks (versions): choose per video
+
+One spine, three ways to make the picture. The original track is unchanged and remains the default; the other two are additions for needs it did not cover. Detail and the decision questions: `references/tracks.md`. Record the choice with `track.js decide --text="Track: ..." --why="..."`.
+
+| Track | Use when | Read |
+|---|---|---|
+| **1. HTML motion** (original, default) | Kinetic type, infographics, UI mock-ups, masked live-product recordings, promos, shorts, pitches, walkthroughs | Steps 3 to 8 below |
+| **2. Remotion character explainer** | A long (2 to 4 min) 2D vector explainer with a fixed SVG cast, 20+ scenes, a supplied voiceover, or a team that works in React | `references/remotion-track.md`, `tracks/remotion-character-explainer/` |
+| **3. Generated frames** (Google AI Studio + Flow) | Hyper-realistic or cinematic shots, people and places, hero and b-roll shots | `references/generative-frames.md` |
+
+Independent of the track: if the user already has a voiceover (or swaps it later), read `references/voice-first.md`; if they supply example clips, read `references/reference-clips.md`. Never use Track 3 for product screens, exact text, logos or QR codes: those come from Track 1 or 2.
 
 ## Verified vs untested
+
+**New since the first version, not tested by the author of this skill:** Track 3 and `references/generative-frames.md` were written from Google's public help pages as summarised by third-party sites; nothing was generated. Track 2 and `voice-first.md` come from one real project (a 25-scene Bangla explainer) and are tested only as far as that project went: checked by numbers and stills, never listened to or watched in motion. The `track.js` wrong-folder guard was run once against a parent-folder project.
 
 Tested by running them (one Mac; real Chrome, Homebrew ffmpeg and Node): `capture.js` (also at 1080x1920 with SIZE), `mix-join.sh`, `narrate.js` (say engine; the ElevenLabs engine only against a local mock server), `sfx-render.js` (judged by numbers, nobody listened), `audit.js`, `qc.sh`, `lint-scene.sh` (each against seeded good and bad input), `intake.js` (view, voices validation, overrides, upgrade of an old project), `track.js` and the tracking files (ready check, one task at a time, append-only decisions), `approve.js` (including live scenes), `pace-check.js`, `cues-to-srt.js`, `motion-density.js` (flags a seeded freeze), `thumbnail.sh`, `stitch-voices.py` (with a split real take), `selftest.sh` (38 checks, no network), the energy and infographic kit (`energy.js`: lint and audit clean and viewed as stills in a vertical frame, not watched in motion), and the live helpers on one local demo page, in desktop view and in mobile view (a 540×960 phone-layout recording cut to 1080×1920, then narrate with the stand-in voice, mix and `qc.sh`, run once end to end on the demo page).
 
@@ -55,6 +74,7 @@ Otherwise ask the user these in one short message. The first five are required (
 | **Which platform?** YouTube, YouTube Shorts, Instagram Reels, TikTok, Facebook (feed or Reels), LinkedIn, X, a website, or played in a meeting | Sets frame size (16:9, 9:16, 4:5 or 1:1), length range, safe zones, caption style and the hook. |
 | **Mobile view or desktop view?** Is it made to be watched on a phone (vertical) or on a screen (landscape)? | Decides the shape of the picture and, for a recording, the viewport (phone-sized or desktop). Shorts, Reels and TikTok are vertical anyway; Facebook 4:5 and LinkedIn 1:1 keep their own shape. |
 | **Which type?** Promo, feed or YouTube story, explainer, pitch, or walkthrough (or other) | Sets pace, energy, how fast the first beat lands and the story spine (`references/video-types.md`). |
+| **Which look, which track?** Motion graphics and the real product (Track 1, default), a long character-led vector explainer (Track 2, Remotion), or realistic cinematic footage (Track 3, Google AI Studio and Flow)? Mixed is fine. | Decides the whole build (`references/tracks.md`). Ask also: is there a voiceover already, and are there example clips to match? |
 | **Who watches, and what do they decide afterwards?** | Vocabulary, depth, what to leave out. Leaders want outcomes and safety; engineers want mechanisms. |
 | Length, languages | Word budget comes from length minus per-scene overhead. Each language is a separate render. |
 | Voiceover or silent with captions? How many voices (two is preferred: one male-leaning, one female-leaning; three at most)? | Silent videos need on-screen text for every action. |
@@ -139,6 +159,8 @@ Rules that made scripts better:
 | A conversation or app that can't be shown live safely | **Mockup** | An HTML motion scene like any other, text from `narration/scenes.json`, labelled illustrative |
 | Hero object, product turntable, logo reveal | **3D (optional)** | Blender, headless, untested here. `references/blender-3d.md`. Skip unless the brief calls for it |
 | Math, equations, graphs | Manim, or draw it in a motion scene | |
+| A recurring SVG cast across many scenes (Track 2) | **Remotion scene** | `references/remotion-track.md`; delivers the same silent scene clip and cue sheet |
+| Realistic people, places or cinematic mood (Track 3) | **Generated frames** | Key frames in Google AI Studio, clips in Google Flow, conformed with ffmpeg; `references/generative-frames.md`. Never for product UI, text, logos or QR codes |
 
 Mixing tracks is normal. Real footage floats in a device or browser frame inside a motion scene, so it connects to the story instead of cutting hard. A live scene is a scene like any other: give it a name `sNN`, a cue sheet and a silent clip `out/motion/sNN-<lang>.mp4`, and the mix treats it the same.
 
@@ -179,6 +201,8 @@ CUES=narration/cues/en/s01.json node "$SKILL/scripts/capture.js" motion/s01.html
 Outputs: `out/motion/sNN-<lang>.mp4` (`-mute` suffix with `--nocap`), `sNN-<lang>.sfx.json` and `.cues.json` beside it, and stills in `out/frames/` always (they ignore `--out`; stills mode also rewrites the two json files in `--out`, so point it elsewhere). Pass `CUES=` to stills too, or they show estimated timing. `--nocap` works for motion scenes only; for live recordings see `references/live-recording.md`.
 
 ## Step 6. Narration (after the script and the picture are approved)
+
+**Voice already exists?** If the user brought a recording, skip generation and use `references/voice-first.md`: the recording is the master timeline, scene cuts come from its pauses, and no paid voice is run. If the voice changes later, scale the cues rather than rebuilding the picture.
 
 **Audio waits for approval. Nothing is generated with a paid voice until the user has confirmed, in chat, the final script and the ready picture.** Follow this order and do not skip a step:
 
