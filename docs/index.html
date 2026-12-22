@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video-studio: a free Claude Code skill for making videos</title>
+<meta name="description" content="Free, open-source Claude Code skill and plugin for explainer, pitch, promo, YouTube Shorts, Reels and TikTok videos: story, script, motion graphics, voice, sound and checks.">
+<link rel="canonical" href="https://hasibul231.github.io/video-studio-skill/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="video-studio: a free Claude Code skill for making videos">
+<meta property="og:description" content="Make explainer, pitch, promo and short-form videos with a coding agent.">
+<meta property="og:url" content="https://hasibul231.github.io/video-studio-skill/">
+<meta property="og:image" content="https://hasibul231.github.io/video-studio-skill/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"video-studio","description":"A Claude Code skill and plugin for making videos with a coding agent.","codeRepository":"https://github.com/Hasibul231/video-studio-skill","license":"https://opensource.org/license/mit","url":"https://hasibul231.github.io/video-studio-skill/"}</script>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b30;--ink:#eef1f8;--mute:#a9b3cc;--accent:#ff8a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.1;margin:0 0 16px}
+h2{font-size:1.4rem;margin:48px 0 12px}
+a{color:var(--accent)}
+p,li{color:var(--mute)}
+pre{background:var(--card);padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:14px;color:var(--ink)}
+video{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:16px;background:#000}
+figcaption{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+figure{margin:32px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Make videos with Claude Code</h1>
+<p><strong>video-studio</strong> is a free, open-source skill that guides a coding agent through a short video from start to finish: explainer, pitch, product walkthrough, promo, YouTube Short, Instagram Reel or TikTok.</p>
+<p><a href="https://github.com/Hasibul231/video-studio-skill">Get it on GitHub</a></p>
+
+<figure>
+<video controls playsinline preload="none" poster="effects-poster.jpg" width="720" height="1280"><source src="effects-sample.mp4" type="video/mp4"></video>
+<figcaption>The built-in effects, shown with sample words.</figcaption>
+</figure>
+
+<h2>Install as a Claude Code plugin</h2>
+<p>Run these two commands in your terminal, then start a new session.</p>
+<pre><code>claude plugin marketplace add Hasibul231/video-studio-skill</code></pre>
+<pre><code>claude plugin install video-studio@hasibul-skills</code></pre>
+<p>Then ask, for example: <em>Make a 45 second vertical promo for my app, with captions.</em></p>
+
+<h2>What it does</h2>
+<ul>
+<li>Asks about your topic, platform and audience before it starts.</li>
+<li>Writes the story and script, with every factual claim listed for you to confirm.</li>
+<li>Builds motion graphics in HTML: kinetic type, charts, mockups and signature effects.</li>
+<li>Records your real product when you want it shown, with secrets masked.</li>
+<li>Adds a voice only after you approve the script, then sound effects and the mix.</li>
+<li>Checks pace, loudness, overlaps and captions before delivery.</li>
+</ul>
+
+<h2>What you need</h2>
+<p>Claude Code, Node.js, FFmpeg and Chrome. The skill is free under the MIT licence. Claude Code itself and optional voice services such as ElevenLabs have their own pricing. See the <a href="https://github.com/Hasibul231/video-studio-skill#requirements">full requirements</a> and <a href="https://github.com/Hasibul231/video-studio-skill#honest-limits">limits</a>.</p>
+</main>
+</body>
+</html>

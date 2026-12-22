@@ -1,0 +1,6 @@
+{
+  "name": "hasibul-skills",
+  "description": "Video production skills by Md Hasibul",
+  "owner": { "name": "Md Hasibul" },
+  "plugins": [ { "name": "video-studio", "source": "./", "description": "Video production workflow for coding agents" } ]
+}

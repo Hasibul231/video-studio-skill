@@ -29,6 +29,15 @@ It is built around one idea that keeps long agent sessions from drifting: **the 
 
 ## Install
 
+As a Claude Code plugin:
+
+```bash
+claude plugin marketplace add Hasibul231/video-studio-skill
+claude plugin install video-studio@hasibul-skills
+```
+
+Or copy the skill by hand:
+
 ```bash
 git clone https://github.com/Hasibul231/video-studio-skill.git
 mkdir -p ~/.claude/skills

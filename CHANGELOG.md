@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.3.0
+- Installable as a Claude Code plugin (`.claude-plugin/`), and a project page in `docs/`.
 - HyperFrames support: `scripts/hf-export.js` turns a motion scene (effects, captions, sound) into a HyperFrames project; guide in `references/hyperframes.md`. Optional; `capture.js` stays the default.
 - New `assets/starter/fx.js`: 13 signature effects with a gallery scene, and a step where the agent suggests effects per scene for approval.
 - New notes: hooks, captions, sound design, beat sync.
