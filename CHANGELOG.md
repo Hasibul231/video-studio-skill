@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+- HyperFrames support: `scripts/hf-export.js` turns a motion scene (effects, captions, sound) into a HyperFrames project; guide in `references/hyperframes.md`. Optional; `capture.js` stays the default.
+- New `assets/starter/fx.js`: 13 signature effects with a gallery scene, and a step where the agent suggests effects per scene for approval.
+- New notes: hooks, captions, sound design, beat sync.
+- New `scripts/beat-grid.py` (tempo and beat times from a music file; tested on generated audio only).
+- Review gates: fresh-eyes review before delivery. Generated frames: one-shot prompting.
+
 ## 1.2.0
 
 Builds on pull request #1 (three tracks, voice-first workflow, Google AI Studio and Flow track). The tracks and the original HTML track are unchanged as the default; this release makes the additions work with the rest of the skill and fixes problems found in review.

@@ -114,6 +114,20 @@ fi
 mkdir -p gv/src/config && cp "$K"/tracks/remotion-character-explainer/assets/core/timeline.ts gv/src/config/ && python3 -c "import json; json.dump([['x.']]*25, open('gv/script_vo.json','w'))"
 expect "gen-voice.py refuses to upload text without --yes-send-text" 2 python3 "$K"/tracks/remotion-character-explainer/scripts/gen-voice.py --project gv
 
+if command -v ffmpeg >/dev/null 2>&1; then
+  ffmpeg -loglevel error -y -f lavfi -i "aevalsrc='if(lt(mod(t+0.21875\,0.46875)\,0.03)*gt(t\,0.2)\,0.8*sin(2*PI*1000*t)\,0)':s=44100:d=20" click.wav
+  python3 "$S/beat-grid.py" click.wav | grep -Eq "^bpm=12[78]\.[0-9]+ .*match=(1\.0|0\.9)" && ok "beat-grid finds a 128 BPM click track" || bad "beat-grid on a click track"
+fi
+
+for f in fx.js; do node --check "$S/../assets/starter/$f" 2>/dev/null && ok "$f parses" || bad "$f has a syntax error"; done
+expect "the effect gallery passes the scene lint" 0 bash "$S/lint-scene.sh" "$S/../assets/starter/fx-gallery.html"
+
+mkdir -p hf/motion/lib && cp "$S"/../assets/starter/fx-gallery.html hf/motion/ && cp "$S"/../assets/starter/{fx.js,kit-min.js} hf/motion/lib/
+( cd hf && node "$S/hf-export.js" motion/fx-gallery.html en --seconds=39 --size=1080x1920 >/dev/null )
+H=hf/out/hf/fx-gallery/index.html
+grep -q 'data-composition-id="fx-gallery"' "$H" && grep -q 'window.__timelines\["fx-gallery"\]' "$H" && grep -q 'hf-seek' "$H" && grep -q 'window.__init(' "$H" && ok "hf-export writes a HyperFrames composition" || bad "hf-export output"
+expect "hf-export refuses a scene without a length" 2 node "$S/hf-export.js" hf/motion/fx-gallery.html
+
 # 7. not covered here: rendering and auditing a scene needs a project with Playwright, GSAP and the starter libs.
 #    Check it by hand after changing capture.js, audit.js, kit-min.js or energy.js: run setup.sh in a scratch project, copy
 #    assets/starter/feed-scene.html to motion/, then  lint-scene.sh, audit.js and capture.js --stills=0,2,4  (SIZE=1080x1920 too).

@@ -53,3 +53,11 @@ No font files are bundled in this repository. When a user runs `fonts.js`, it do
 - GSAP is free of charge but under its own licence with a stated restriction (above). This is the one non-OSI package the skill installs.
 - blender-mcp is GPL-3.0 (from v2.4.0) and Remotion has a company licence: neither is installed or bundled, but a user who follows those references (Track 2 for Remotion) takes on those terms.
 - Fonts: licences read from npm metadata only; the individual font licence files were not reviewed. Could not verify: Manim's licence, Chrome's current terms, ElevenLabs commercial-voice terms, the full text of Remotion's licence beyond the LICENSE.md summary, and the specific licences of video-shotcraft's bundled audio.
+
+## HyperFrames (optional)
+[HyperFrames](https://github.com/heygen-com/hyperframes) by HeyGen, Apache-2.0 (LICENSE file). Not bundled and not installed by `setup.sh`; a user installs it in their own project for `hf-export.js`. It sends telemetry unless turned off, and its catalog blocks have their own credits.
+
+## Ideas adapted in 1.3 (rewritten in our own words; no code or text copied)
+- [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), Apache-2.0: independent final review, restraint with effects and hits, checking cuts against a beat grid, audio offset after encoding.
+- [vargHQ/skills](https://github.com/vargHQ/skills), MIT: three-layer hooks by viewer awareness, caption word-count modes and contrast, sound planning and measuring effects.
+- [muapi-skills](https://github.com/SamurAIGPT/muapi-skills), MIT: stating "one continuous uncut shot" in prompts.

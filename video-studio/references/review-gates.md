@@ -44,3 +44,12 @@ Every time you send a clip, say what was checked (which gates, by stills or by n
 
 ## Fixing
 Fix the scene source, re-run lint and audit, re-render only that scene, re-mix and re-join. Keep a backup of the previous scene file before a big edit (`s05.pre-fix.html`) so a bad change is one `cp` away.
+
+## Fresh-eyes review before delivery
+The builder expects to see what they meant to make. Where the agent can start a subagent, give a new one (with no build history) the final video, a contact sheet, `BRIEF.md`, `STORY.md`, `FACTS.md` and the script. Ask it to report, with a timestamp or frame for each finding:
+- anything on screen or spoken that is not in `FACTS.md`, and any unmasked private data;
+- story beats or features in the brief that are missing;
+- unreadable or covered text, dead stretches, jumps between scenes;
+- places where picture and narration do not match.
+
+It reads stills and numbers, so it still cannot judge sound or motion by feel. Fix or answer every finding, and keep "nobody watched this" items in the hand-over.

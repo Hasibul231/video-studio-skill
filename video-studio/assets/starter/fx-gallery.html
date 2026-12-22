@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Effect gallery</title>
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+  html,body{margin:0;background:#0b1020;overflow:hidden}
+  #stage{position:relative;width:var(--W,1080px);height:var(--H,1920px);overflow:hidden;color:#fff;background:#0b1020;font-family:var(--f-body,system-ui,sans-serif)}
+  #cam{position:absolute;inset:0}
+  .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center;opacity:0;visibility:hidden}
+  #name{position:absolute;top:4%;left:0;width:100%;text-align:center;font-size:44px;font-weight:800;color:#ff8a1f;z-index:5}
+</style></head>
+<body><div id="stage"><div id="cam"></div><div id="name"></div></div>
+<script src="lib/gsap.min.js"></script><script src="lib/kit-min.js"></script><script src="lib/energy.js"></script><script src="lib/fx.js"></script>
+<script>
+// Every effect in turn, 3 seconds each, so a person can choose by looking. Sample words only.
+window.__init = (cues) => {
+  const tl = gsap.timeline({ paused: true }), S = 3, cam = document.getElementById('cam');
+  const screen = (text, bg) => { const d = document.createElement('div'); d.className = 'scr'; d.style.background = bg; d.style.fontSize = '90px'; d.textContent = text; cam.appendChild(d); return d; };
+  const demos = [
+    ['Headline stack', (t) => FX.headlineStack(tl, t, { lines: ['BIG', 'HEADLINES', 'STACKED'] })],
+    ['Frame escape', (t) => FX.frameEscape(tl, t, { label: 'Out of the box' })],
+    ['Checklist pop', (t) => FX.checklist(tl, t, { items: ['Intro', 'Footage', 'Edit', 'Export'], gap: 0.5 })],
+    ['Zoom portal', (t) => { const a = screen('Before', '#16223c'), b = screen('After', '#123d35'); tl.set(a, { autoAlpha: 1 }, t); FX.zoomPortal(tl, t + 1, { to: b }); tl.set([a, b], { autoAlpha: 0 }, t + 2.95); }],
+    ['Dolly zoom', (t) => FX.dollyZoom(tl, t, { title: 'Wait, what?' })],
+    ['Magazine cover', (t) => FX.magazineCover(tl, t, { masthead: 'Studio', issue: 'Sample issue', headline: 'The cover story', lines: ['First point', 'Second point'] })],
+    ['Zoom-through cut', (t) => { const a = screen('Scene one', '#2a1a3a'), b = screen('Scene two', '#3a2a12'); tl.set(a, { autoAlpha: 1 }, t); FX.zoomThrough(tl, t + 1, { from: a, to: b }); tl.set(b, { autoAlpha: 0 }, t + 2.95); }],
+    ['Phone mockup', (t) => FX.phone(tl, t, { title: 'Inbox', rows: ['New message', 'Order update', 'Reminder'] })],
+    ['Browser mockup', (t) => FX.browser(tl, t, { url: 'example.com' })],
+    ['Card stack', (t) => FX.cardStack(tl, t, { cards: ['Plan', 'Build', 'Ship'] })],
+    ['Notifications', (t) => FX.notifications(tl, t, { items: [{ title: 'New lead', text: 'A sample message' }, { title: 'Reply sent', text: 'A sample message' }, { title: 'Booked', text: 'A sample message' }] })],
+    ['Spotlight', (t) => { const a = screen('Look here', '#16223c'); tl.set(a, { autoAlpha: 1 }, t); const f = FX.spotlight(tl, t + 0.5, { r: Math.min(K.w, K.h) * 0.3, label: 'This one' }); tl.set([a, f.el], { autoAlpha: 0 }, t + 2.95); }],
+    ['Stamp', (t) => FX.stamp(tl, t + 0.3, { text: 'Done' })],
+  ];
+  const name = document.getElementById('name');
+  demos.forEach(([label, run], i) => {
+    const t = i * S; tl.set(name, { textContent: label }, t + 0.001);
+    const before = cam.children.length; run(t + 0.05);
+    for (const e of [...cam.children].slice(before)) if (e.classList.contains('fx')) tl.set(e, { autoAlpha: 0 }, t + S - 0.03);
+  });
+  name.textContent = demos[0][0];
+  K.finish(tl, cues);
+};
+</script></body></html>

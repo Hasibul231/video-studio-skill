@@ -35,6 +35,12 @@ Three ideas carry the whole approach. When something doesn't fit the steps, go b
 | `references/generative-frames.md` | Track 3: realistic or cinematic shots from Google AI Studio (key frames) and Google Flow (clips), budget, rules and ingest |
 | `references/voice-first.md` | the user already has a voiceover, or the voice changes after the picture is built: timing from pauses, scale cues, swap the voice without redoing motion |
 | `references/reference-clips.md` | the user supplies clips as "make it like this": reading them as a look brief, rights and upload rules |
+| `references/hyperframes.md` | the user wants HyperFrames (HeyGen), its catalog blocks, or to render a scene there (`scripts/hf-export.js`) |
+| `references/effects.md` | suggesting and building signature effects (headline stack, frame escape, checklist pop, portal and dolly zooms, mockups and more, in `fx.js`) |
+| `references/hooks.md` | writing and choosing the first three seconds |
+| `references/captions.md` | how many words to show, timing, placement and contrast |
+| `references/sound-design.md` | planning effects and music so they stay sparing and on the right frame |
+| `references/beat-sync.md` | the user's music has a clear beat and cuts should land on it (`scripts/beat-grid.py`) |
 
 ## Tracks (versions): choose per video
 
@@ -49,6 +55,10 @@ One spine, three ways to make the picture. The original track is unchanged and r
 Independent of the track: if the user already has a voiceover (or swaps it later), read `references/voice-first.md`; if they supply example clips, read `references/reference-clips.md`. Never use Track 3 for product screens, exact text, logos or QR codes: those come from Track 1 or 2.
 
 ## Verified vs untested
+
+**HyperFrames.** `hf-export.js` was tested with HyperFrames 0.10.63 on the effects gallery and the two starter scenes at 1080x1920 only (`references/hyperframes.md`).
+
+**Added in 1.3.** The `fx.js` effects were rendered and viewed as stills with sample words in 9:16 and 16:9; nobody watched them in motion, and they were not run with real screenshots, long text or other scripts such as Bangla. `beat-grid.py` was tested on generated click tracks (96, 128, 140 BPM) and noise, never on real music. The new hook, caption, sound and beat notes and the fresh-eyes review are guidance that has not been tried on a real video.
 
 **Added in 1.2 (tracks and voice-first).** Run in review on generated media with no network: `analyze-voice.py --no-transcribe`, `import-voice.js`, `ingest-clip.sh`, the `intake.js` `--track` and `--voice-source` fields, the `track.js` wrong-folder guard, `gen-voice.py` (plan mode and its guards only), `gen-audio.mjs` (a 20 s run, mp3 conversion) and `selftest.sh`. All of that is judged by numbers; none of it was watched or listened to. **Not run at all:** the transcription step of `analyze-voice.py` (needs a whisper.cpp build and model), `gen-voice.py` with `--yes-send-text` (it uploads text), every Remotion file (`*.ts`, `*.tsx`: never compiled or rendered in this copy), and everything in Track 3 (`generative-frames.md` was written from Google's help pages as summarised by third-party sites; nothing was generated). Track 2 and `voice-first.md` come from one real project (a 25-scene Bangla explainer) and were checked there by numbers and stills only.
 
@@ -130,7 +140,7 @@ Add a row to `FACTS.md` for every claim you plan to use (what the product does, 
 
 ## Step 2. Story, then script
 
-Before the script, fill `STORY.md` (hook, stakes, turn, proof, close, and one row per beat with its picture idea) and show it to the user. Record their yes with `track.js decide`. Only then write the script from the beats; each narration line cites the fact it uses from `FACTS.md`.
+Draft at least three hooks and let the user pick one (`references/hooks.md`). Before the script, fill `STORY.md` (hook, stakes, turn, proof, close, and one row per beat with its picture idea) and show it to the user. Record their yes with `track.js decide`. Only then write the script from the beats; each narration line cites the fact it uses from `FACTS.md`.
 
 Write one `script.md` as the single source of truth: numbered scenes, each with a time range, the narration (every language side by side), what is on screen, and one action or picture per sentence. Then write `narration/scenes.json` (by hand, or ask the agent to generate it from `script.md`): a JSON array with one object per scene in order, keyed by language code. Scene `sNN` is entry `NN-1`, so `s01` is the first object, and the same name `sNN` is used for its voice, cue sheet and picture.
 
@@ -150,12 +160,14 @@ Rules that made scripts better:
 - Count words per scene against the budget before writing visuals. Trim words, not pacing.
 - Write a second language natively, not line by line from a machine translation, and get a native reader before audio is paid for.
 
+**Suggest effects.** Once the script has its beats, propose an effect per scene where one helps, in a short table, and let the user approve or change it (`references/effects.md`). Do this without being asked.
+
 ## Step 3. Pick the visual track per scene
 
 | Scene needs | Track | How |
 |---|---|---|
 | Show the real product doing something | **Live recording** | Playwright in real Chrome (1920×1080 desktop view, or a 540×960 phone layout for mobile view), spotlight, click ring, caption, mask and read-only guard; cut into the scene clip. `references/live-recording.md` |
-| Explain an idea, a flow, a feeling, an outcome | **Motion scene** | HTML + GSAP paused timeline rendered by `capture.js`. `references/visual-language.md` |
+| Explain an idea, a flow, a feeling, an outcome | **Motion scene** | HTML + GSAP paused timeline rendered by `capture.js`, or by HyperFrames if the user asks (`references/hyperframes.md`). `references/visual-language.md` |
 | A conversation or app that can't be shown live safely | **Mockup** | An HTML motion scene like any other, text from `narration/scenes.json`, labelled illustrative |
 | Hero object, product turntable, logo reveal | **3D (optional)** | Blender, headless, untested here. `references/blender-3d.md`. Skip unless the brief calls for it |
 | Math, equations, graphs | Manim, or draw it in a motion scene | |
@@ -233,7 +245,8 @@ Details, and what each tool does not catch: `references/review-gates.md`.
 5. **Real cues and voice:** render against the real cue sheet; picture length equals voice length within a frame.
 6. **After joining:** `bash "$SKILL/scripts/qc.sh" out/final/final-en.mp4 narration/cues/en/s*.json` (size, fps, audio, loudness, true peak, black frames, silence gaps, caption speed, expected length, and the pace check on the cue sheets; set `PACE_STYLE=calm` for calm narration; exit 1 on FAIL).
 7. **Live footage:** the frame scan proves a masked field is never sharp in any frame.
-8. **Independent look:** a design-critique or video-review plugin can give a second opinion. It adds to the steps above. Don't upload clips to an external service without the user's OK.
+8. **Fresh-eyes review before delivery** (`references/review-gates.md`): a reviewer who did not build the video checks it against the brief.
+9. **Outside opinion:** a design-critique or video-review plugin can give a second opinion. It adds to the steps above. Don't upload clips to an external service without the user's OK.
 
 After editing any script in the skill itself, run `bash "$SKILL/scripts/selftest.sh"` (no network; it also guards the description length and line endings).
 

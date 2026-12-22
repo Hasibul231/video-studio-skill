@@ -83,3 +83,6 @@ AI Studio also gives access to Gemini text models and an API key flow. The key m
 
 ## Not covered
 Sound effects or music from Google tools, 3D, and Blender. See `blender-3d.md` for 3D.
+
+## One continuous shot
+When a clip must not cut, say so in the prompt: "one continuous uncut shot, no transitions", then name one slow camera move and one action. Add the framing for the shape ("vertical, smartphone framing" for 9:16). Watch the whole clip: models can still cut or morph.
